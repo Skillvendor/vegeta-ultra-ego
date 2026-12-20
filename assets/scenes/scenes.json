@@ -1,0 +1,376 @@
+[
+  {
+    "id": "s01",
+    "num": 1,
+    "title": "Afterimage Teleport Clash",
+    "category": "combat",
+    "motion": "m-dash",
+    "waistUp": false,
+    "splitable": false,
+    "y2": 487,
+    "fullSize": [
+      320,
+      320
+    ],
+    "leftSize": null,
+    "rightSize": null
+  },
+  {
+    "id": "s02",
+    "num": 2,
+    "title": "Blade vs Fist Guard Lock",
+    "category": "combat",
+    "motion": "m-shake",
+    "waistUp": false,
+    "splitable": false,
+    "y2": 492,
+    "fullSize": [
+      320,
+      320
+    ],
+    "leftSize": null,
+    "rightSize": null
+  },
+  {
+    "id": "s03",
+    "num": 3,
+    "title": "Ribbon Trap & Hakai Break",
+    "category": "combat",
+    "motion": "m-pop",
+    "waistUp": false,
+    "splitable": false,
+    "y2": 503,
+    "fullSize": [
+      320,
+      320
+    ],
+    "leftSize": null,
+    "rightSize": null
+  },
+  {
+    "id": "s04",
+    "num": 4,
+    "title": "Back-to-Back Co-Op Finisher",
+    "category": "combat",
+    "motion": "m-shake",
+    "waistUp": false,
+    "splitable": false,
+    "y2": 483,
+    "fullSize": [
+      320,
+      320
+    ],
+    "leftSize": null,
+    "rightSize": null
+  },
+  {
+    "id": "s05",
+    "num": 5,
+    "title": "Aerial Blade-Surf & Star Rain",
+    "category": "combat",
+    "motion": "m-glide",
+    "waistUp": false,
+    "splitable": false,
+    "y2": 494,
+    "fullSize": [
+      320,
+      320
+    ],
+    "leftSize": null,
+    "rightSize": null
+  },
+  {
+    "id": "s06",
+    "num": 6,
+    "title": "Gravity Ki Power-Up",
+    "category": "combat",
+    "motion": "m-shake",
+    "waistUp": false,
+    "splitable": false,
+    "y2": 483,
+    "fullSize": [
+      320,
+      320
+    ],
+    "leftSize": null,
+    "rightSize": null
+  },
+  {
+    "id": "s07",
+    "num": 7,
+    "title": "Mirror-Clone Illusion Dance",
+    "category": "combat",
+    "motion": "m-glide",
+    "waistUp": false,
+    "splitable": false,
+    "y2": 510,
+    "fullSize": [
+      320,
+      320
+    ],
+    "leftSize": null,
+    "rightSize": null
+  },
+  {
+    "id": "s08",
+    "num": 8,
+    "title": "Ki-Volley Tennis",
+    "category": "combat",
+    "motion": "m-hop",
+    "waistUp": false,
+    "splitable": false,
+    "y2": 472,
+    "fullSize": [
+      320,
+      320
+    ],
+    "leftSize": null,
+    "rightSize": null
+  },
+  {
+    "id": "s09",
+    "num": 9,
+    "title": "Playful Weapon Swap",
+    "category": "combat",
+    "motion": "m-cozy",
+    "waistUp": false,
+    "splitable": false,
+    "y2": 488,
+    "fullSize": [
+      320,
+      320
+    ],
+    "leftSize": null,
+    "rightSize": null
+  },
+  {
+    "id": "s10",
+    "num": 10,
+    "title": "Twin-Star Domain Clash",
+    "category": "combat",
+    "motion": "m-float",
+    "waistUp": false,
+    "splitable": false,
+    "y2": 496,
+    "fullSize": [
+      320,
+      320
+    ],
+    "leftSize": null,
+    "rightSize": null
+  },
+  {
+    "id": "s11",
+    "num": 11,
+    "title": "Chill & Meditate",
+    "category": "companion",
+    "motion": "m-float",
+    "waistUp": false,
+    "splitable": true,
+    "y2": 510,
+    "fullSize": [
+      320,
+      320
+    ],
+    "leftSize": [
+      178,
+      260
+    ],
+    "rightSize": [
+      160,
+      260
+    ]
+  },
+  {
+    "id": "s12",
+    "num": 12,
+    "title": "Watching You Type",
+    "category": "companion",
+    "motion": "m-breath",
+    "waistUp": true,
+    "splitable": true,
+    "y2": 406,
+    "fullSize": [
+      320,
+      320
+    ],
+    "leftSize": [
+      166,
+      260
+    ],
+    "rightSize": [
+      192,
+      260
+    ]
+  },
+  {
+    "id": "s13",
+    "num": 13,
+    "title": "Snack Break",
+    "category": "companion",
+    "motion": "m-cozy",
+    "waistUp": true,
+    "splitable": true,
+    "y2": 404,
+    "fullSize": [
+      320,
+      320
+    ],
+    "leftSize": [
+      198,
+      260
+    ],
+    "rightSize": [
+      178,
+      260
+    ]
+  },
+  {
+    "id": "s14",
+    "num": 14,
+    "title": "Bug-Slashing Duo",
+    "category": "companion",
+    "motion": "m-dash",
+    "waistUp": false,
+    "splitable": true,
+    "y2": 427,
+    "fullSize": [
+      320,
+      320
+    ],
+    "leftSize": [
+      180,
+      260
+    ],
+    "rightSize": [
+      154,
+      260
+    ]
+  },
+  {
+    "id": "s15",
+    "num": 15,
+    "title": "Victory Fist-Bump",
+    "category": "companion",
+    "motion": "m-pop",
+    "waistUp": false,
+    "splitable": false,
+    "y2": 455,
+    "fullSize": [
+      320,
+      320
+    ],
+    "leftSize": null,
+    "rightSize": null
+  },
+  {
+    "id": "s16",
+    "num": 16,
+    "title": "Late-Night Ribbon Nap",
+    "category": "companion",
+    "motion": "m-hammock",
+    "waistUp": false,
+    "splitable": true,
+    "y2": 449,
+    "fullSize": [
+      320,
+      320
+    ],
+    "leftSize": [
+      258,
+      260
+    ],
+    "rightSize": [
+      144,
+      260
+    ]
+  },
+  {
+    "id": "s17",
+    "num": 17,
+    "title": "Halo Ring-Toss Prank",
+    "category": "companion",
+    "motion": "m-hop",
+    "waistUp": false,
+    "splitable": true,
+    "y2": 474,
+    "fullSize": [
+      320,
+      320
+    ],
+    "leftSize": [
+      132,
+      260
+    ],
+    "rightSize": [
+      84,
+      260
+    ]
+  },
+  {
+    "id": "s18",
+    "num": 18,
+    "title": "Hype Squad Cheer",
+    "category": "companion",
+    "motion": "m-bounce",
+    "waistUp": false,
+    "splitable": true,
+    "y2": 482,
+    "fullSize": [
+      320,
+      320
+    ],
+    "leftSize": [
+      156,
+      260
+    ],
+    "rightSize": [
+      92,
+      260
+    ]
+  },
+  {
+    "id": "s19",
+    "num": 19,
+    "title": "Hologram Code Architects",
+    "category": "companion",
+    "motion": "m-breath",
+    "waistUp": true,
+    "splitable": true,
+    "y2": 510,
+    "fullSize": [
+      320,
+      320
+    ],
+    "leftSize": [
+      162,
+      260
+    ],
+    "rightSize": [
+      116,
+      260
+    ]
+  },
+  {
+    "id": "s20",
+    "num": 20,
+    "title": "Mini Spirit Pets",
+    "category": "companion",
+    "motion": "m-float",
+    "waistUp": true,
+    "splitable": true,
+    "y2": 511,
+    "fullSize": [
+      320,
+      320
+    ],
+    "leftSize": [
+      174,
+      260
+    ],
+    "rightSize": [
+      94,
+      260
+    ]
+  }
+]

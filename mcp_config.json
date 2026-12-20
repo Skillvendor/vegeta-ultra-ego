@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "scenes": {
+      "command": "python3",
+      "args": [
+        "${PLUGIN_ROOT}/bin/scene_server.py",
+        "--plugin_root=${PLUGIN_ROOT}",
+        "--data_dir=${PLUGIN_DATA}"
+      ]
+    }
+  }
+}

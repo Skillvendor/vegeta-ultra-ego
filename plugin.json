@@ -1,7 +1,7 @@
 {
   "name": "vegeta-ultra-ego",
   "displayName": "Ultra Ego Vegeta vs Gemini Neon",
-  "description": "Minimal dark theme keeping default dark UI colors and zero platforms, with 20 rotating anime scenes (every 15 minutes) starring Purple Ultra Ego Vegeta and Pearl & Sapphire Ultimate Gemini across 3 selectable presets: All 20, Companions HD, and Combat HD.",
-  "version": "6.0.1",
+  "description": "Minimal dark theme with zero platforms, Left & Right split coding companions flanking the chat input box, 20 anime scenes starring Purple Ultra Ego Vegeta and Pearl & Sapphire Ultimate Gemini, plus an in-app Vegeta & Gemini Scene Deck panel with a Shuffle Now button, visual picker, layout toggle, and real true-random auto-shuffle timer.",
+  "version": "7.0.0",
   "logo": "assets/logo.svg"
 }
