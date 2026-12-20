@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
+  <defs>
+    <radialGradient id="chatGlowL" cx="16%" cy="76%" r="34%">
+      <stop offset="0%" stop-color="#9333ea" stop-opacity="0.20"/>
+      <stop offset="55%" stop-color="#6b21a8" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#0e0e11" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="chatGlowR" cx="84%" cy="76%" r="34%">
+      <stop offset="0%" stop-color="#2563eb" stop-opacity="0.18"/>
+      <stop offset="55%" stop-color="#38bdf8" stop-opacity="0.07"/>
+      <stop offset="100%" stop-color="#0e0e11" stop-opacity="0"/>
+    </radialGradient>
+    <g id="star4">
+      <path d="M 0 -12 C 1.5 -3 3 -1.5 12 0 C 3 1.5 1.5 3 0 12 C -1.5 3 -3 1.5 -12 0 C -3 -1.5 -1.5 -3 0 -12 Z"/>
+    </g>
+  </defs>
+  <style>
+    .tw1 { animation: twinkle 4.2s ease-in-out infinite; }
+    .tw2 { animation: twinkle 5.4s ease-in-out 1.4s infinite; }
+    .tw3 { animation: twinkle 3.6s ease-in-out 2.3s infinite; }
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.14; }
+      50% { opacity: 0.55; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .tw1, .tw2, .tw3 { animation: none; opacity: 0.28; }
+    }
+  </style>
+  <rect width="100%" height="100%" fill="url(#chatGlowL)"/>
+  <rect width="100%" height="100%" fill="url(#chatGlowR)"/>
+  <svg x="6%" y="12%" width="24" height="24" viewBox="-12 -12 24 24" overflow="visible"><use class="tw1" href="#star4" fill="#dbeafe" transform="scale(0.34)"/></svg>
+<svg x="14%" y="24%" width="24" height="24" viewBox="-12 -12 24 24" overflow="visible"><use class="tw2" href="#star4" fill="#dbeafe" transform="scale(0.24)"/></svg>
+<svg x="19%" y="8%" width="24" height="24" viewBox="-12 -12 24 24" overflow="visible"><use class="tw3" href="#star4" fill="#dbeafe" transform="scale(0.28)"/></svg>
+<svg x="8%" y="42%" width="24" height="24" viewBox="-12 -12 24 24" overflow="visible"><use class="tw2" href="#star4" fill="#dbeafe" transform="scale(0.22)"/></svg>
+<svg x="12%" y="58%" width="24" height="24" viewBox="-12 -12 24 24" overflow="visible"><use class="tw1" href="#star4" fill="#dbeafe" transform="scale(0.26)"/></svg>
+<svg x="5%" y="72%" width="24" height="24" viewBox="-12 -12 24 24" overflow="visible"><use class="tw3" href="#star4" fill="#dbeafe" transform="scale(0.3)"/></svg>
+<svg x="93%" y="10%" width="24" height="24" viewBox="-12 -12 24 24" overflow="visible"><use class="tw2" href="#star4" fill="#dbeafe" transform="scale(0.32)"/></svg>
+<svg x="86%" y="22%" width="24" height="24" viewBox="-12 -12 24 24" overflow="visible"><use class="tw1" href="#star4" fill="#dbeafe" transform="scale(0.24)"/></svg>
+<svg x="81%" y="14%" width="24" height="24" viewBox="-12 -12 24 24" overflow="visible"><use class="tw3" href="#star4" fill="#dbeafe" transform="scale(0.26)"/></svg>
+<svg x="91%" y="44%" width="24" height="24" viewBox="-12 -12 24 24" overflow="visible"><use class="tw3" href="#star4" fill="#dbeafe" transform="scale(0.22)"/></svg>
+<svg x="88%" y="60%" width="24" height="24" viewBox="-12 -12 24 24" overflow="visible"><use class="tw2" href="#star4" fill="#dbeafe" transform="scale(0.28)"/></svg>
+<svg x="95%" y="74%" width="24" height="24" viewBox="-12 -12 24 24" overflow="visible"><use class="tw1" href="#star4" fill="#dbeafe" transform="scale(0.3)"/></svg>
+</svg>

@@ -7,19 +7,19 @@
   },
   "wallpapers": {
     "home": {
-      "src": "assets/home-platformer.svg",
+      "src": "assets/home-battle.svg",
       "rendering": "auto",
       "opacity": 1
     },
     "chat": {
-      "src": "assets/chat-platformer.svg",
+      "src": "assets/chat-backdrop.svg",
       "rendering": "auto",
-      "opacity": 0.96
+      "opacity": 1
     },
     "chatColumn": {
-      "src": "assets/chat-column-frame.svg",
+      "src": "assets/chat-column-battle.svg",
       "rendering": "auto",
-      "opacity": 0.85
+      "opacity": 0.86
     }
   }
 }

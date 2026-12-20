@@ -1,9 +1,9 @@
 # Ultra Ego Vegeta vs Gemini Neon — Antigravity Theme Plugin
 
-Dark theme keeping Antigravity's default Dark UI colors intact, with looping **18-second multi-frame AAA anime 2D platformer battles** starring **Purple Ultra Ego Vegeta** vs. **Pearl & Sapphire Ultimate Gemini** (wavy silver-sapphire hair, azure horns, Gemini star halo, pearl-white & royal-sapphire/gold outfit, flowing translucent starlight silk ribbons & sapphire plasma katana):
-- **Home (`assets/home-platformer.svg`):** 4-frame sprite animation above the fade mask & composer — both run in, leap onto floating neon platforms, dodge a purple Hakai fireball and sapphire crescent energy wave + spinning 4-point Gemini stars, clash mid-air on the center platform, lock into a glowing purple vs. sapphire-cyan beam struggle, celebrate with aura flare & twinkling stars, and loop seamlessly.
-- **Chat (`assets/chat-platformer.svg`):** Composer-safe flank ledges keep the center reading zone clean and dark while both run, jump, trade translucent projectiles/beams above the composer, and clash mid-air.
-- **Chat Column (`assets/chat-column-frame.svg`):** Subtle Vegeta-purple left rail & Gemini-sapphire/cyan right rail with animated energy pulses.
+Minimal dark theme keeping Antigravity's default Dark UI colors intact, **zero platforms**, with soft purple (left) and sapphire (right) ambient glows, faint twinkling stars, and **4-frame AAA anime sprites** of **Purple Ultra Ego Vegeta** vs. **Pearl & Sapphire Ultimate Gemini** (flowing starlight silk ribbons & sapphire katana):
+- **Chat (`assets/chat-backdrop.svg`):** Minimal dark void with soft purple/sapphire corner glows and faint twinkling stars.
+- **Chat Column (`assets/chat-column-battle.svg`):** Both fighters (~125px tall at ~86% opacity) live directly inside the reading column, anchored **right above the chat input box** so neither character ever gets cropped off screen at any window width or sidebar layout. They step forward, leap, trade a Hakai fireball and sapphire crescent wave + spinning 4-point Gemini star, dash in for a quick clash, lock into a purple-vs-sapphire beam struggle, and loop smoothly.
+- **Home (`assets/home-battle.svg`):** Open-air hover skirmish in the upper bright zone above the fade mask and composer.
 
 All animations automatically pause when macOS **Reduce Motion** is enabled.
 
