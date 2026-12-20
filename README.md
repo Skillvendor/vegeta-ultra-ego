@@ -1,25 +1,14 @@
-# Ultra Ego Vegeta vs Gemini Neon — Antigravity Theme Plugin
+# Ultra Ego Vegeta vs Gemini Neon
 
-Minimal dark theme keeping Antigravity's default Dark UI colors intact, **zero platforms**, with soft purple (left) and sapphire (right) ambient glows, faint twinkling stars, and **4-frame AAA anime sprites** of **Purple Ultra Ego Vegeta** vs. **Pearl & Sapphire Ultimate Gemini** (flowing starlight silk ribbons & sapphire katana):
-- **Chat (`assets/chat-backdrop.svg`):** Minimal dark void with soft purple/sapphire corner glows and faint twinkling stars.
-- **Chat Column (`assets/chat-column-battle.svg`):** Both fighters (~125px tall at ~86% opacity) live directly inside the reading column, anchored **right above the chat input box** so neither character ever gets cropped off screen at any window width or sidebar layout. They step forward, leap, trade a Hakai fireball and sapphire crescent wave + spinning 4-point Gemini star, dash in for a quick clash, lock into a purple-vs-sapphire beam struggle, and loop smoothly.
-- **Home (`assets/home-battle.svg`):** Open-air hover skirmish in the upper bright zone above the fade mask and composer.
+Antigravity desktop UI theme plugin (v6.0.0) keeping Antigravity's built-in Dark mode UI colors untouched (`homeGlow` only) with zero platforms, soft purple/sapphire ambient glows, twinkling stars, and **20 animated anime scenes rotating every 15 minutes** right above the chat input box (`chatColumn`) and in Home's bright upper zone.
 
-All animations automatically pause when macOS **Reduce Motion** is enabled.
+## Presets (Settings > Appearance > Preset)
+- **Ultra Ego Vegeta** (`vegeta-ultra-ego`) — All 20 scenes (10 coding companions + 10 combat clashes), rotating every 15 minutes (5-hour loop). Home and Chat start on different scenes.
+- **Ultra Ego Vegeta — Companions HD** (`vegeta-ultra-ego-companions`) — Retina HD 10-scene rotation (`#11–#20`: Chill & Meditate, Watching You Type, Snack Break, Bug-Slashing Duo, Victory Fist-Bump, Late-Night Ribbon Nap, Halo Ring-Toss Prank, Hype Squad Cheer, Hologram Code Architects, Mini Spirit Pets).
+- **Ultra Ego Vegeta — Combat HD** (`vegeta-ultra-ego-combat`) — Retina HD 10-scene rotation (`#1–#10`: Afterimage Teleport Clash, Blade vs Fist Guard Lock, Silk Ribbon Trap & Hakai Break, Back-to-Back Co-Op Finisher, Aerial Blade-Surf & Star Rain, Gravity Ki Power-Up, Mirror-Clone Illusion Dance, Ki-Volley Tennis, Playful Weapon Swap, Twin-Star Domain Clash).
 
-## Install
-
-### macOS / Linux
+## Sync on Another Machine
 ```sh
-git clone https://github.com/Skillvendor/vegeta-ultra-ego.git ~/.gemini/config/plugins/vegeta-ultra-ego
+git -C ~/.gemini/config/plugins/vegeta-ultra-ego pull
 ```
-
-### Windows (PowerShell)
-```powershell
-git clone https://github.com/Skillvendor/vegeta-ultra-ego.git "$env:USERPROFILE\.gemini\config\plugins\vegeta-ultra-ego"
-```
-
-Then open the **Antigravity desktop app (v2.42.0+)** and select **Ultra Ego Vegeta** under **Settings > Appearance > Preset** (or **Plugins > Installed > Ultra Ego Vegeta vs Gemini Neon > Apply**).
-
-## Update
-Run `git pull` inside the cloned plugin folder.
+Then reload/restart the Antigravity desktop app.

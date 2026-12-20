@@ -1,0 +1,25 @@
+{
+  "id": "vegeta-ultra-ego-combat",
+  "label": "Ultra Ego Vegeta — Combat HD",
+  "mode": "dark",
+  "seeds": {
+    "homeGlow": "#a855f72e"
+  },
+  "wallpapers": {
+    "home": {
+      "src": "assets/home-combat.svg",
+      "rendering": "auto",
+      "opacity": 1
+    },
+    "chat": {
+      "src": "assets/chat-backdrop.svg",
+      "rendering": "auto",
+      "opacity": 1
+    },
+    "chatColumn": {
+      "src": "assets/chatcol-combat.svg",
+      "rendering": "auto",
+      "opacity": 0.86
+    }
+  }
+}
