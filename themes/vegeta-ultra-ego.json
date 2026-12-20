@@ -1,0 +1,25 @@
+{
+  "id": "vegeta-ultra-ego",
+  "label": "Ultra Ego Vegeta",
+  "mode": "dark",
+  "seeds": {
+    "homeGlow": "#a855f726"
+  },
+  "wallpapers": {
+    "home": {
+      "src": "assets/home-vegeta-ultra-ego.jpg",
+      "rendering": "auto",
+      "opacity": 0.94
+    },
+    "chat": {
+      "src": "assets/chat-hakai-aura.jpg",
+      "rendering": "auto",
+      "opacity": 0.85
+    },
+    "chatColumn": {
+      "src": "assets/chat-column-frame.svg",
+      "rendering": "auto",
+      "opacity": 0.85
+    }
+  }
+}
