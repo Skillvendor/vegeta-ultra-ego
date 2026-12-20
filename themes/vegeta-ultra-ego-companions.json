@@ -19,7 +19,7 @@
     "chatColumn": {
       "src": "assets/chatcol-companions.svg",
       "rendering": "auto",
-      "opacity": 0.86
+      "opacity": 0.68
     }
   }
 }

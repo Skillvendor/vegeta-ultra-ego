@@ -15,10 +15,10 @@ PROTOCOL_VERSION = "2024-11-05"
 SHARED_DEFS = (
     "<defs>"
     '<radialGradient id="auraP" cx="50%" cy="50%" r="50%">'
-    '<stop offset="0%" stop-color="#a855f7" stop-opacity="0.24"/>'
+    '<stop offset="0%" stop-color="#a855f7" stop-opacity="0.16"/>'
     '<stop offset="100%" stop-color="#0e0e11" stop-opacity="0"/></radialGradient>'
     '<radialGradient id="auraB" cx="50%" cy="50%" r="50%">'
-    '<stop offset="0%" stop-color="#38bdf8" stop-opacity="0.22"/>'
+    '<stop offset="0%" stop-color="#38bdf8" stop-opacity="0.15"/>'
     '<stop offset="100%" stop-color="#0e0e11" stop-opacity="0"/></radialGradient>'
     '<linearGradient id="beamP" x1="1" y1="0" x2="0" y2="0">'
     '<stop offset="0%" stop-color="#f5d0fe"/>'
@@ -149,6 +149,25 @@ def split_fx(sid):
     return left_fx, right_fx
 
 
+SIZE_PRESETS = {
+    "tiny": {
+        "split_w": 84.0, "split_h": 94.0, "lx": 64, "rx": 800,
+        "split_fx": 0.45, "aura_rx": 68, "aura_ry": 54,
+        "center_box": 132.0, "center_fx": 0.50,
+    },
+    "small": {
+        "split_w": 110.0, "split_h": 122.0, "lx": 82, "rx": 782,
+        "split_fx": 0.58, "aura_rx": 88, "aura_ry": 68,
+        "center_box": 164.0, "center_fx": 0.62,
+    },
+    "medium": {
+        "split_w": 144.0, "split_h": 158.0, "lx": 106, "rx": 758,
+        "split_fx": 0.75, "aura_rx": 112, "aura_ry": 86,
+        "center_box": 200.0, "center_fx": 0.76,
+    },
+}
+
+
 class SceneDeckServer:
     def __init__(self, plugin_root, data_dir):
         self.plugin_root = os.path.abspath(plugin_root)
@@ -181,6 +200,7 @@ class SceneDeckServer:
             "homeScene": "s18",
             "filter": "all",
             "layout": "split",
+            "size": "small",
             "intervalMinutes": 15,
             "lastShuffleTs": time.time(),
         }
@@ -203,6 +223,8 @@ class SceneDeckServer:
             st["filter"] = "all"
         if st.get("layout") not in ("split", "center"):
             st["layout"] = "split"
+        if st.get("size") not in SIZE_PRESETS:
+            st["size"] = "small"
         try:
             st["intervalMinutes"] = int(st.get("intervalMinutes", 15))
         except Exception:
@@ -242,40 +264,51 @@ class SceneDeckServer:
             f.write(data)
         os.replace(tmp, target)
 
-    def build_chatcol_svg(self, sid, layout):
+    def build_chatcol_svg(self, sid, layout, size="small"):
         meta = self.scenes_by_id[sid]
-        base_cy = 688 if meta["waistUp"] else 678
+        cfg = SIZE_PRESETS.get(size, SIZE_PRESETS["small"])
+        base_cy = 688 if meta["waistUp"] else 682
         if layout == "split" and meta["splitable"]:
             lb = self._read_b64(f"{sid}_L.webp")
             rb = self._read_b64(f"{sid}_R.webp")
             lw, lh = meta["leftSize"]
             rw, rh = meta["rightSize"]
-            sl = min(190.0 / max(lw, 1), 215.0 / max(lh, 1))
-            sr = min(190.0 / max(rw, 1), 215.0 / max(rh, 1))
+            sl = min(cfg["split_w"] / max(lw, 1), cfg["split_h"] / max(lh, 1))
+            sr = min(cfg["split_w"] / max(rw, 1), cfg["split_h"] / max(rh, 1))
             dlw, dlh = round(lw * sl, 1), round(lh * sl, 1)
             drw, drh = round(rw * sr, 1), round(rh * sr, 1)
             m_class = meta["motion"]
             lfx, rfx = split_fx(sid)
+            lx, rx = cfg["lx"], cfg["rx"]
+            arx, ary = cfg["aura_rx"], cfg["aura_ry"]
+            fxs = cfg["split_fx"]
+            aura_cy = round(base_cy - max(dlh, drh) * 0.45, 1)
             body = (
-                '<ellipse cx="152" cy="590" rx="145" ry="110" fill="url(#auraP)"/>'
-                '<ellipse cx="712" cy="590" rx="145" ry="110" fill="url(#auraB)"/>'
-                f'<g transform="translate(152,{base_cy})">'
+                f'<ellipse cx="{lx}" cy="{aura_cy}" rx="{arx}" ry="{ary}" fill="url(#auraP)"/>'
+                f'<ellipse cx="{rx}" cy="{aura_cy}" rx="{arx}" ry="{ary}" fill="url(#auraB)"/>'
+                f'<g transform="translate({lx},{base_cy})">'
                 f'<g class="{m_class}"><image x="{round(-dlw/2,1)}" y="{round(-dlh,1)}" width="{dlw}" height="{dlh}" href="data:image/webp;base64,{lb}"/></g>'
-                f"{lfx}</g>"
-                f'<g transform="translate(712,{base_cy})">'
+                f'<g transform="scale({fxs})">{lfx}</g></g>'
+                f'<g transform="translate({rx},{base_cy})">'
                 f'<g class="{m_class} alt-delay"><image x="{round(-drw/2,1)}" y="{round(-drh,1)}" width="{drw}" height="{drh}" href="data:image/webp;base64,{rb}"/></g>'
-                f"{rfx}</g>"
+                f'<g transform="scale({fxs})">{rfx}</g></g>'
             )
         else:
             cb = self._read_b64(f"{sid}.webp")
-            pad_bottom = (511 - meta["y2"]) / 512.0 * 264.0
+            cbox = cfg["center_box"]
+            half = round(cbox / 2.0, 1)
+            pad_bottom = (511 - meta["y2"]) / 512.0 * cbox
             scene_cy = round(base_cy + pad_bottom, 1)
+            fxs = cfg["center_fx"]
+            aura_rx = round(cbox * 0.85, 1)
+            aura_ry = round(cbox * 0.48, 1)
+            aura_cy = round(base_cy - cbox * 0.42, 1)
             body = (
-                '<ellipse cx="432" cy="585" rx="220" ry="120" fill="url(#auraP)"/>'
-                '<ellipse cx="432" cy="585" rx="220" ry="120" fill="url(#auraB)"/>'
+                f'<ellipse cx="432" cy="{aura_cy}" rx="{aura_rx}" ry="{aura_ry}" fill="url(#auraP)"/>'
+                f'<ellipse cx="432" cy="{aura_cy}" rx="{aura_rx}" ry="{aura_ry}" fill="url(#auraB)"/>'
                 f'<g transform="translate(432,{scene_cy})">'
-                f'<g class="{meta["motion"]}"><image x="-132" y="-264" width="264" height="264" preserveAspectRatio="xMidYMax meet" href="data:image/webp;base64,{cb}"/></g>'
-                f"{center_fx(sid)}</g>"
+                f'<g class="{meta["motion"]}"><image x="{-half}" y="{-cbox}" width="{cbox}" height="{cbox}" preserveAspectRatio="xMidYMax meet" href="data:image/webp;base64,{cb}"/></g>'
+                f'<g transform="scale({fxs})">{center_fx(sid)}</g></g>'
             )
 
         return (
@@ -307,14 +340,14 @@ class SceneDeckServer:
             '<rect width="100%" height="100%" fill="url(#auraB)"/>'
             '<svg x="0" y="0" width="100%" height="100%" viewBox="0 0 1100 620" preserveAspectRatio="xMidYMin meet">'
             f"{stars}"
-            '<g transform="translate(550,286)">'
-            f'<g class="{meta["motion"]}"><image x="-132" y="-264" width="264" height="264" preserveAspectRatio="xMidYMax meet" href="data:image/webp;base64,{hb}"/></g>'
-            f"{center_fx(sid)}</g></svg></svg>"
+            '<g transform="translate(550,276)">'
+            f'<g class="{meta["motion"]}"><image x="-110" y="-220" width="220" height="220" preserveAspectRatio="xMidYMax meet" href="data:image/webp;base64,{hb}"/></g>'
+            f'<g transform="scale(0.83)">{center_fx(sid)}</g></g></svg></svg>'
         )
 
     def render_live_svgs(self):
         with self.lock:
-            chat_svg = self.build_chatcol_svg(self.state["chatScene"], self.state["layout"])
+            chat_svg = self.build_chatcol_svg(self.state["chatScene"], self.state["layout"], self.state["size"])
             home_svg = self.build_home_svg(self.state["homeScene"])
             self._atomic_write_svg("live-chatcol.svg", chat_svg)
             self._atomic_write_svg("live-home.svg", home_svg)
@@ -343,6 +376,7 @@ class SceneDeckServer:
                 "homeScene": self.state["homeScene"],
                 "filter": self.state["filter"],
                 "layout": self.state["layout"],
+                "size": self.state["size"],
                 "intervalMinutes": self.state["intervalMinutes"],
                 "lastShuffleTs": self.state["lastShuffleTs"],
                 "serverNowTs": time.time(),
@@ -385,7 +419,7 @@ class SceneDeckServer:
             self.render_live_svgs()
             return target
 
-    def set_config(self, filter_val=None, layout=None, interval_minutes=None):
+    def set_config(self, filter_val=None, layout=None, size=None, interval_minutes=None):
         with self.lock:
             if filter_val in ("all", "companions", "combat"):
                 self.state["filter"] = filter_val
@@ -396,6 +430,8 @@ class SceneDeckServer:
                     self.state["homeScene"] = pool[1 % len(pool)]
             if layout in ("split", "center"):
                 self.state["layout"] = layout
+            if size in SIZE_PRESETS:
+                self.state["size"] = size
             if interval_minutes is not None:
                 try:
                     iv = int(interval_minutes)
@@ -446,7 +482,7 @@ class SceneDeckServer:
                     },
                     "serverInfo": {
                         "name": "vegeta-ultra-ego-scenes",
-                        "version": "7.0.0",
+                        "version": "7.0.1",
                     },
                 },
             }
@@ -510,6 +546,7 @@ class SceneDeckServer:
                         "properties": {
                             "filter": {"type": "string", "enum": ["all", "companions", "combat"]},
                             "layout": {"type": "string", "enum": ["split", "center"]},
+                            "size": {"type": "string", "enum": ["tiny", "small", "medium"]},
                             "intervalMinutes": {"type": "integer", "enum": [0, 5, 15, 30]},
                         },
                     },
@@ -555,13 +592,14 @@ class SceneDeckServer:
                 self.set_config(
                     filter_val=targs.get("filter"),
                     layout=targs.get("layout"),
+                    size=targs.get("size"),
                     interval_minutes=targs.get("intervalMinutes"),
                 )
                 return {
                     "jsonrpc": "2.0",
                     "id": req_id,
                     "result": self._tool_result(
-                        f"Updated config: filter={self.state['filter']}, layout={self.state['layout']}, timer={self.state['intervalMinutes']}m"
+                        f"Updated config: filter={self.state['filter']}, layout={self.state['layout']}, size={self.state['size']}, timer={self.state['intervalMinutes']}m"
                     ),
                 }
             return {
