@@ -9,6 +9,16 @@
     "twinsSize": [
       280,
       172
+    ],
+    "antiOnLeft": false,
+    "splitCapable": true,
+    "gemiSize": [
+      220,
+      208
+    ],
+    "antiSize": [
+      164,
+      220
     ]
   },
   {
@@ -21,6 +31,16 @@
     "twinsSize": [
       280,
       276
+    ],
+    "antiOnLeft": false,
+    "splitCapable": true,
+    "gemiSize": [
+      106,
+      220
+    ],
+    "antiSize": [
+      220,
+      162
     ]
   },
   {
@@ -33,6 +53,16 @@
     "twinsSize": [
       280,
       250
+    ],
+    "antiOnLeft": false,
+    "splitCapable": true,
+    "gemiSize": [
+      136,
+      220
+    ],
+    "antiSize": [
+      126,
+      220
     ]
   },
   {
@@ -45,6 +75,16 @@
     "twinsSize": [
       272,
       280
+    ],
+    "antiOnLeft": false,
+    "splitCapable": true,
+    "gemiSize": [
+      96,
+      220
+    ],
+    "antiSize": [
+      160,
+      220
     ]
   },
   {
@@ -57,6 +97,16 @@
     "twinsSize": [
       280,
       152
+    ],
+    "antiOnLeft": true,
+    "splitCapable": true,
+    "gemiSize": [
+      216,
+      220
+    ],
+    "antiSize": [
+      220,
+      202
     ]
   },
   {
@@ -69,6 +119,16 @@
     "twinsSize": [
       280,
       178
+    ],
+    "antiOnLeft": true,
+    "splitCapable": true,
+    "gemiSize": [
+      176,
+      220
+    ],
+    "antiSize": [
+      220,
+      202
     ]
   },
   {
@@ -81,6 +141,16 @@
     "twinsSize": [
       252,
       280
+    ],
+    "antiOnLeft": false,
+    "splitCapable": true,
+    "gemiSize": [
+      164,
+      220
+    ],
+    "antiSize": [
+      154,
+      220
     ]
   },
   {
@@ -93,6 +163,8 @@
     "twinsSize": [
       280,
       272
-    ]
+    ],
+    "antiOnLeft": false,
+    "splitCapable": false
   }
 ]

@@ -11,32 +11,36 @@
     116,
     200
   ],
-  "hero_gimi": [
+  "vegeta_beam": [
+    144,
+    200
+  ],
+  "vegeta_dash": [
+    152,
+    200
+  ],
+  "illidan_slash": [
     200,
-    168
-  ],
-  "hero_anti": [
-    166,
     200
   ],
-  "nendo_sanguinius": [
-    188,
+  "illidan_eyebeam": [
+    200,
+    178
+  ],
+  "sanguinius_dive": [
+    176,
     200
   ],
-  "nendo_illidan": [
+  "sanguinius_guard": [
     186,
     200
   ],
-  "nendo_vegeta": [
-    124,
+  "vegeta_recoil": [
+    116,
     200
   ],
-  "nendo_gimi": [
-    110,
-    200
-  ],
-  "nendo_anti": [
-    126,
-    200
+  "illidan_recoil": [
+    200,
+    180
   ]
 }
