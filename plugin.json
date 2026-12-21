@@ -1,7 +1,7 @@
 {
   "name": "vegeta-ultra-ego",
   "displayName": "Ultra Ego Vegeta vs Gemini Neon",
-  "description": "Minimal dark themes with zero platforms, toggleable corner quotes, Micro/Tiny/Small/Medium sizing, and 2.5D animated companions: Vegeta & Gemini (20 scenes), The Pantheon (12 scenes), Pantheon Living (12 scenes), Pantheon Spotlight (12 scenes), AND Pantheon Assistant (split translucent Gemi & Anti on opposite sides of the chat input while Vegeta, Illidan & Sanguinius have multi-pose anime brawls in the far-left margin).",
-  "version": "13.0.0",
+  "description": "Minimal dark themes with zero platforms, toggleable corner quotes, Micro/Tiny/Small/Medium sizing, and 2.5D animated companions: Vegeta & Gemini (20 scenes), The Pantheon (12 scenes), Pantheon Living (12 scenes), Pantheon Spotlight (12 scenes), AND Pantheon Assistant (Anti Left & Gemi Right on the chat input while Vegeta, Illidan & Sanguinius run 4-frame sakuga anime brawls in the far-left margin).",
+  "version": "14.0.0",
   "logo": "assets/logo.svg"
 }
