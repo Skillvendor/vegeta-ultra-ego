@@ -10,6 +10,11 @@ import time
 import xml.etree.ElementTree as ET
 from xml.sax.saxutils import escape as xml_escape
 
+_BIN_DIR = os.path.dirname(os.path.abspath(__file__))
+if _BIN_DIR not in sys.path:
+    sys.path.insert(0, _BIN_DIR)
+from fight_engine import build_fight_scene
+
 APP_URI = "ui://pantheon-assistant/deck.html"
 DEFAULT_PROTOCOL = "2024-11-05"
 
@@ -56,9 +61,9 @@ SIZE_PRESETS = {
 }
 
 CYCLE_SECONDS = {
-    "chill": "7.5s",
-    "lively": "4.4s",
-    "chaos": "2.8s",
+    "chill": "8.4s",
+    "lively": "5.2s",
+    "chaos": "3.4s",
 }
 
 FCYCLE_SECONDS = {
@@ -226,6 +231,8 @@ CHAT_DEFS = (
     '<circle r="22" fill="none" stroke="#c084fc" stroke-width="1.8"/>'
     '<use href="#st" fill="#ffffff" transform="scale(1.3)"/>'
     "</g>"
+    '<linearGradient id="beamRightP" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#f5d0fe" stop-opacity="0.98"/><stop offset="45%" stop-color="#a855f7" stop-opacity="0.88"/><stop offset="100%" stop-color="#9333ea" stop-opacity="0.68"/></linearGradient>'
+    '<linearGradient id="beamRightG" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#d1fae5" stop-opacity="0.98"/><stop offset="45%" stop-color="#10b981" stop-opacity="0.88"/><stop offset="100%" stop-color="#059669" stop-opacity="0.68"/></linearGradient>'
     "</defs>"
 )
 
@@ -789,10 +796,10 @@ class AssistantDeckServer:
         meta = self.scenes_by_id[aid]
         cfg = SIZE_PRESETS.get(size, SIZE_PRESETS["small"])
         cl = CLARITY_PRESETS.get(clarity, CLARITY_PRESETS["balanced"])
-        cycle = CYCLE_SECONDS.get(fight, "4.4s")
-        fcycle = FCYCLE_SECONDS.get(fight, "0.42s")
+        cycle = CYCLE_SECONDS.get(fight, "5.2s")
         acycle = ACYCLE_SECONDS.get(fight, "0.26s")
-        boys_svg = self._build_boys_arena(aid, meta["fightMode"], cfg["boy_scale"])
+        fight_css, boys_svg = build_fight_scene(meta["fightMode"], cfg["boy_scale"], self.sprites_meta, self.sprites_b64)
+        base_css = '.af{animation-duration:var(--acycle,0.26s);animation-iteration-count:infinite;animation-timing-function:step-end}.af1{animation-name:af1}.af2{animation-name:af2}.af3{animation-name:af3}.tw-bg{animation:bgTw 4.5s ease-in-out infinite}.tw-bg2{animation:bgTw 5.8s ease-in-out -2.2s infinite}.fe-bg{animation:feBg 12s ease-in-out infinite}.q-l{animation:qFloat 4.6s ease-in-out infinite}@keyframes af1{0%{opacity:.92}33.3%,100%{opacity:0}}@keyframes af2{0%,33.2%{opacity:0}33.3%{opacity:.96}66.6%,100%{opacity:0}}@keyframes af3{0%,66.5%{opacity:0}66.6%{opacity:.92}100%{opacity:.92}}@keyframes bgTw{0%,100%{opacity:.16}50%{opacity:.62}}@keyframes feBg{0%{opacity:0;transform:translateY(-20px) rotate(-14deg)}22%{opacity:.6}100%{opacity:0;transform:translateY(58px) rotate(16deg)}}@keyframes qFloat{0%,100%{opacity:.88;transform:translateY(0)}50%{opacity:1;transform:translateY(-3px)}}@media(prefers-reduced-motion:reduce){.af,.tw-bg,.tw-bg2,.fe-bg,.q-l{animation:none}.af2,.af3{opacity:0}}'
 
         q_svg = ""
         qpair = ASSIST_QUOTES.get(aid)
@@ -802,7 +809,7 @@ class AssistantDeckServer:
 
         return (
             '<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">'
-            f"{CHAT_DEFS}<style>{CHAT_CSS}</style>"
+            f"{CHAT_DEFS}<style>{base_css}{fight_css}</style>"
             '<rect width="100%" height="100%" fill="url(#glowGoldTL)"/>'
             '<rect width="100%" height="100%" fill="url(#glowFelML)"/>'
             '<rect width="100%" height="100%" fill="url(#glowPurpBL)"/>'
@@ -817,7 +824,7 @@ class AssistantDeckServer:
             '<g transform="translate(78,544)"><use class="tw-bg" href="#st" fill="#7dd3fc" transform="scale(.46)"/></g>'
             "</svg>"
             '<svg x="0%" y="3%" width="23%" height="92%" viewBox="0 0 260 760" preserveAspectRatio="xMinYMid meet">'
-            f'<g id="boysArena" opacity="{cl["boys"]}" style="--cycle:{cycle};--fcycle:{fcycle};--acycle:{acycle}">'
+            f'<g id="boysArena" opacity="{cl["boys"]}" style="--cycle:{cycle};--acycle:{acycle}">'
             '<g transform="translate(28,96)"><g class="fe-bg"><use href="#fe"/></g></g>'
             f"{boys_svg}{q_svg}</g></svg></svg>"
         )
@@ -1089,7 +1096,7 @@ class AssistantDeckServer:
                 "result": {
                     "protocolVersion": params.get("protocolVersion") or DEFAULT_PROTOCOL,
                     "capabilities": {"tools": {}, "resources": {}},
-                    "serverInfo": {"name": "pantheon-assistant", "version": "14.0.0"},
+                    "serverInfo": {"name": "pantheon-assistant", "version": "15.0.0"},
                 },
             }
 

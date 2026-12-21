@@ -7,7 +7,7 @@
   },
   "wallpapers": {
     "home": {
-      "src": "assets/pantheon/live/home-29.svg",
+      "src": "assets/pantheon/live/home-33.svg",
       "rendering": "auto",
       "opacity": 1
     },
@@ -17,7 +17,7 @@
       "opacity": 1
     },
     "chatColumn": {
-      "src": "assets/pantheon/live/chatcol-29.svg",
+      "src": "assets/pantheon/live/chatcol-33.svg",
       "rendering": "auto",
       "opacity": 0.68
     }
