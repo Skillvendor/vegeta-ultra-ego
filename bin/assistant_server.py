@@ -14,6 +14,7 @@ _BIN_DIR = os.path.dirname(os.path.abspath(__file__))
 if _BIN_DIR not in sys.path:
     sys.path.insert(0, _BIN_DIR)
 from fight_engine import build_fight_scene
+from gimi_engine import GIMI_DEFS, build_gimi_scene
 
 APP_URI = "ui://pantheon-assistant/deck.html"
 DEFAULT_PROTOCOL = "2024-11-05"
@@ -43,6 +44,20 @@ BOY_KEYS = (
     "sang_f3",
     "sang_f4",
 )
+
+GIMI_KEYS = (
+    "gimi_coder", "gimi_aha", "gimi_glide", "gimi_shush",
+    "gimi_peek", "gimi_tablet", "gimi_ribbon", "chibi_chase", "chibi_check",
+)
+GIMI_VALID_MODES = ("auto", "holo_coder", "roamer", "familiars", "conductor", "duo")
+GIMI_AUTO_MAP = {
+    "a01": "holo_coder", "a02": "roamer", "a03": "familiars", "a04": "holo_coder",
+    "a05": "conductor", "a06": "conductor", "a07": "roamer", "a08": "familiars",
+}
+GIMI_HOME_POSE = {
+    "a01": "gimi_coder", "a02": "gimi_glide", "a03": "gimi_tablet", "a04": "gimi_coder",
+    "a05": "gimi_ribbon", "a06": "gimi_shush", "a07": "gimi_glide", "a08": "gimi_aha",
+}
 
 ANTI_FLIP_IDS = {"a01", "a02", "a03", "a04", "a07"}
 GEMI_FLIP_IDS = {"a02", "a04", "a07"}
@@ -443,6 +458,7 @@ class AssistantDeckServer:
         self.scenes_dir = os.path.join(self.pack_assets, "scenes")
         self.thumbs_dir = os.path.join(self.scenes_dir, "thumbs")
         self.sprites_dir = os.path.join(self.pack_assets, "sprites")
+        self.gimi_dir = os.path.join(self.pack_assets, "gimi")
         self.data_dir = os.path.abspath(data_dir)
         self.state_path = os.path.join(self.data_dir, "assistant_state.json")
         self.html_path = os.path.join(self.plugin_root, "app", "assistant-deck.html")
@@ -465,6 +481,13 @@ class AssistantDeckServer:
             with open(os.path.join(self.sprites_dir, f"{k}.webp"), "rb") as f:
                 self.sprites_b64[k] = base64.b64encode(f.read()).decode("ascii")
 
+        with open(os.path.join(self.gimi_dir, "gimi_sprites.json"), "r", encoding="utf-8") as f:
+            self.gimi_meta = json.load(f)
+        self.gimi_b64 = {}
+        for k in GIMI_KEYS:
+            with open(os.path.join(self.gimi_dir, f"{k}.webp"), "rb") as f:
+                self.gimi_b64[k] = base64.b64encode(f.read()).decode("ascii")
+
         os.makedirs(self.data_dir, exist_ok=True)
         self.state = self._load_state()
         self.render_live_svgs(static_default=static_default)
@@ -475,6 +498,7 @@ class AssistantDeckServer:
             "homeScene": "a05",
             "filter": "all",
             "fight": "lively",
+            "gimiMode": "auto",
             "twinsLayout": "split",
             "clarity": "balanced",
             "size": "small",
@@ -502,6 +526,8 @@ class AssistantDeckServer:
             st["filter"] = "all"
         if st.get("fight") not in CYCLE_SECONDS:
             st["fight"] = "lively"
+        if st.get("gimiMode") not in GIMI_VALID_MODES:
+            st["gimiMode"] = "auto"
         if st.get("twinsLayout") not in ("split", "right", "left"):
             st["twinsLayout"] = "split"
         if st.get("clarity") not in CLARITY_PRESETS:
@@ -838,7 +864,30 @@ class AssistantDeckServer:
             f'<g transform="translate({ax},{ay})"><g class="{cls}">{img}</g></g>'
         )
 
-    def build_chatcol_svg(self, aid, size="small", layout="split", quotes=True, clarity="balanced"):
+    def _resolve_gimi_mode(self, aid, gimi_mode):
+        if gimi_mode in ("holo_coder", "roamer", "familiars", "conductor", "duo"):
+            return gimi_mode
+        return GIMI_AUTO_MAP.get(aid, "holo_coder")
+
+    def build_chatcol_svg(self, aid, size="small", layout="split", quotes=True, clarity="balanced", gimi_mode="auto"):
+        eff_mode = self._resolve_gimi_mode(aid, gimi_mode)
+        if eff_mode != "duo":
+            cfg = SIZE_PRESETS.get(size, SIZE_PRESETS["small"])
+            cl = CLARITY_PRESETS.get(clarity, CLARITY_PRESETS["balanced"])
+            g_css, g_body, qx, qy = build_gimi_scene(eff_mode, cfg, self.gimi_meta, self.gimi_b64)
+            q_svg = ""
+            qpair = ASSIST_QUOTES.get(aid)
+            if quotes and qpair and qpair[1]:
+                rq = qpair[1]
+                q_svg = render_quote_pill(rq[0], rq[1], qx, qy, min_x=8.0, max_x=856.0, cls="q-t")
+            return (
+                '<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">'
+                f"<defs>{GIMI_DEFS}</defs><style>{TWINS_CSS}{g_css}</style>"
+                '<svg x="0" y="0" width="100%" height="100%" viewBox="0 0 864 800" preserveAspectRatio="xMidYMax meet">'
+                f'<g opacity="{cl["twins"]}" style="--gcycle:9.0s">{g_body}{q_svg}</g>'
+                "</svg></svg>"
+            )
+
         meta = self.scenes_by_id[aid]
         cfg = SIZE_PRESETS.get(size, SIZE_PRESETS["small"])
         cl = CLARITY_PRESETS.get(clarity, CLARITY_PRESETS["balanced"])
@@ -898,7 +947,20 @@ class AssistantDeckServer:
             "</svg></svg>"
         )
 
-    def build_home_svg(self, aid):
+    def build_home_svg(self, aid, gimi_mode="auto"):
+        if self._resolve_gimi_mode(aid, gimi_mode) == "duo":
+            return self._build_home_duo_svg(aid)
+        gk = GIMI_HOME_POSE.get(aid, "gimi_coder")
+        gw, gh = fit_dim(self.gimi_meta[gk], 210.0, 210.0)
+        flip = gk == "gimi_aha"
+        node = self._twin_image_node(self.gimi_b64[gk], gw, gh, 550.0, 276.0, "tw-calm", "gAuraCyan", flip=flip)
+        return (
+            '<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">'
+            f"<defs>{GIMI_DEFS}</defs><style>{TWINS_CSS}</style>"
+            '<svg x="0" y="0" width="100%" height="100%" viewBox="0 0 1100 620" preserveAspectRatio="xMidYMin meet">'
+            f"{node}</svg></svg>"
+        )
+    def _build_home_duo_svg(self, aid):
         meta = self.scenes_by_id[aid]
         if meta.get("splitCapable"):
             anti_b64 = self._read_b64(f"{aid}_anti.webp")
@@ -934,8 +996,9 @@ class AssistantDeckServer:
                 self.state["twinsLayout"],
                 self.state["quotes"],
                 self.state["clarity"],
+                self.state["gimiMode"],
             )
-            home_svg = self.build_home_svg(self.state["homeScene"])
+            home_svg = self.build_home_svg(self.state["homeScene"], self.state["gimiMode"])
             if static_default:
                 self._atomic_write_svg("live-chat.svg", chat_svg)
                 self._atomic_write_svg("live-chatcol.svg", chatcol_svg)
@@ -981,6 +1044,7 @@ class AssistantDeckServer:
                 "homeScene": self.state["homeScene"],
                 "filter": self.state["filter"],
                 "fight": self.state["fight"],
+                "gimiMode": self.state["gimiMode"],
                 "twinsLayout": self.state["twinsLayout"],
                 "clarity": self.state["clarity"],
                 "size": self.state["size"],
@@ -1028,6 +1092,7 @@ class AssistantDeckServer:
         self,
         filter_val=None,
         fight=None,
+        gimi_mode=None,
         twins_layout=None,
         clarity=None,
         size=None,
@@ -1044,6 +1109,8 @@ class AssistantDeckServer:
                     self.state["homeScene"] = pool[1 % len(pool)]
             if fight in CYCLE_SECONDS:
                 self.state["fight"] = fight
+            if gimi_mode in GIMI_VALID_MODES:
+                self.state["gimiMode"] = gimi_mode
             if twins_layout in ("split", "right", "left"):
                 self.state["twinsLayout"] = twins_layout
             if clarity in CLARITY_PRESETS:
@@ -1096,7 +1163,7 @@ class AssistantDeckServer:
                 "result": {
                     "protocolVersion": params.get("protocolVersion") or DEFAULT_PROTOCOL,
                     "capabilities": {"tools": {}, "resources": {}},
-                    "serverInfo": {"name": "pantheon-assistant", "version": "15.0.0"},
+                    "serverInfo": {"name": "pantheon-assistant", "version": "16.0.0"},
                 },
             }
 
@@ -1159,6 +1226,7 @@ class AssistantDeckServer:
                         "properties": {
                             "filter": {"type": "string", "enum": ["all", "brawl", "breakup"]},
                             "fight": {"type": "string", "enum": ["chill", "lively", "chaos"]},
+                            "gimiMode": {"type": "string", "enum": ["auto", "holo_coder", "roamer", "familiars", "conductor", "duo"]},
                             "twinsLayout": {"type": "string", "enum": ["split", "right", "left"]},
                             "clarity": {"type": "string", "enum": ["subtle", "balanced", "vivid"]},
                             "size": {"type": "string", "enum": ["micro", "tiny", "small", "medium"]},
@@ -1181,7 +1249,7 @@ class AssistantDeckServer:
                     "id": req_id,
                     "result": self._tool_result(
                         f"Pantheon Assistant ready. Active: #{cur['num']} {cur['title']} "
-                        f"(fight={self.state['fight']}, twins={self.state['twinsLayout']}, clarity={self.state['clarity']}, size={self.state['size']})."
+                        f"(fight={self.state['fight']}, gimi={self.state['gimiMode']}, clarity={self.state['clarity']}, size={self.state['size']})."
                     ),
                 }
             if tname == "get_assistant_state":
@@ -1209,6 +1277,7 @@ class AssistantDeckServer:
                 self.set_config(
                     filter_val=targs.get("filter"),
                     fight=targs.get("fight"),
+                    gimi_mode=targs.get("gimiMode"),
                     twins_layout=targs.get("twinsLayout"),
                     clarity=targs.get("clarity"),
                     size=targs.get("size"),
@@ -1220,7 +1289,7 @@ class AssistantDeckServer:
                     "id": req_id,
                     "result": self._tool_result(
                         f"Updated Assistant config: filter={self.state['filter']}, fight={self.state['fight']}, "
-                        f"twins={self.state['twinsLayout']}, clarity={self.state['clarity']}, size={self.state['size']}, "
+                        f"gimi={self.state['gimiMode']}, clarity={self.state['clarity']}, size={self.state['size']}, "
                         f"quotes={self.state['quotes']}, timer={self.state['intervalMinutes']}m"
                     ),
                 }
