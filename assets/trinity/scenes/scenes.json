@@ -1,0 +1,242 @@
+[
+  {
+    "id": "t01",
+    "num": 1,
+    "title": "The Angel & The Prince",
+    "category": "cozy",
+    "motion": "m-breath",
+    "waistUp": false,
+    "splitable": true,
+    "y2": 498,
+    "fullSize": [
+      320,
+      320
+    ],
+    "leftSize": [
+      168,
+      260
+    ],
+    "rightSize": [
+      98,
+      260
+    ]
+  },
+  {
+    "id": "t02",
+    "num": 2,
+    "title": "Strategist & Cosmic Twins",
+    "category": "cozy",
+    "motion": "m-float",
+    "waistUp": false,
+    "splitable": true,
+    "y2": 498,
+    "fullSize": [
+      320,
+      320
+    ],
+    "leftSize": [
+      164,
+      260
+    ],
+    "rightSize": [
+      132,
+      260
+    ]
+  },
+  {
+    "id": "t03",
+    "num": 3,
+    "title": "Chalice, Boba & Coffee",
+    "category": "cozy",
+    "motion": "m-cozy",
+    "waistUp": false,
+    "splitable": true,
+    "y2": 498,
+    "fullSize": [
+      320,
+      320
+    ],
+    "leftSize": [
+      164,
+      260
+    ],
+    "rightSize": [
+      134,
+      260
+    ]
+  },
+  {
+    "id": "t04",
+    "num": 4,
+    "title": "Chalice vs. Ramen",
+    "category": "cozy",
+    "motion": "m-cozy",
+    "waistUp": false,
+    "splitable": true,
+    "y2": 498,
+    "fullSize": [
+      320,
+      320
+    ],
+    "leftSize": [
+      166,
+      260
+    ],
+    "rightSize": [
+      154,
+      260
+    ]
+  },
+  {
+    "id": "t05",
+    "num": 5,
+    "title": "Watching You Type (Trinity)",
+    "category": "cozy",
+    "motion": "m-breath",
+    "waistUp": true,
+    "splitable": true,
+    "y2": 410,
+    "fullSize": [
+      320,
+      320
+    ],
+    "leftSize": [
+      260,
+      250
+    ],
+    "rightSize": [
+      134,
+      260
+    ]
+  },
+  {
+    "id": "t06",
+    "num": 6,
+    "title": "Mini-Agent Code Review",
+    "category": "cozy",
+    "motion": "m-float",
+    "waistUp": false,
+    "splitable": true,
+    "y2": 480,
+    "fullSize": [
+      320,
+      320
+    ],
+    "leftSize": [
+      94,
+      260
+    ],
+    "rightSize": [
+      172,
+      260
+    ]
+  },
+  {
+    "id": "t07",
+    "num": 7,
+    "title": "Zero-G Nap & Angel Vigil",
+    "category": "cozy",
+    "motion": "m-hammock",
+    "waistUp": false,
+    "splitable": true,
+    "y2": 431,
+    "fullSize": [
+      320,
+      320
+    ],
+    "leftSize": [
+      222,
+      260
+    ],
+    "rightSize": [
+      210,
+      260
+    ]
+  },
+  {
+    "id": "t08",
+    "num": 8,
+    "title": "Build Passed! Victory Cheer",
+    "category": "cozy",
+    "motion": "m-bounce",
+    "waistUp": false,
+    "splitable": true,
+    "y2": 456,
+    "fullSize": [
+      320,
+      320
+    ],
+    "leftSize": [
+      156,
+      260
+    ],
+    "rightSize": [
+      226,
+      260
+    ]
+  },
+  {
+    "id": "t09",
+    "num": 9,
+    "title": "Purging the Heretical Bugs",
+    "category": "action",
+    "motion": "m-dash",
+    "waistUp": false,
+    "splitable": false,
+    "y2": 485,
+    "fullSize": [
+      320,
+      320
+    ],
+    "leftSize": null,
+    "rightSize": null
+  },
+  {
+    "id": "t10",
+    "num": 10,
+    "title": "Blade Encarmine vs. Hakai",
+    "category": "action",
+    "motion": "m-shake",
+    "waistUp": false,
+    "splitable": false,
+    "y2": 475,
+    "fullSize": [
+      320,
+      320
+    ],
+    "leftSize": null,
+    "rightSize": null
+  },
+  {
+    "id": "t11",
+    "num": 11,
+    "title": "The Late-Night Council",
+    "category": "cozy",
+    "motion": "m-cozy",
+    "waistUp": false,
+    "splitable": false,
+    "y2": 478,
+    "fullSize": [
+      320,
+      320
+    ],
+    "leftSize": null,
+    "rightSize": null
+  },
+  {
+    "id": "t12",
+    "num": 12,
+    "title": "The Trinity Unleashed",
+    "category": "action",
+    "motion": "m-float",
+    "waistUp": false,
+    "splitable": false,
+    "y2": 496,
+    "fullSize": [
+      320,
+      320
+    ],
+    "leftSize": null,
+    "rightSize": null
+  }
+]

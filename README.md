@@ -1,23 +1,23 @@
 # Ultra Ego Vegeta vs Gemini Neon
 
-Antigravity desktop UI theme + Scene Deck MCP App plugin (**v7.0.0**). Keeps Antigravity's built-in Dark mode UI colors untouched (`homeGlow` only) with zero platforms, soft purple/sapphire ambient glows, twinkling stars, and **20 animated HD scenes** starring Purple Ultra Ego Vegeta and Pearl & Sapphire Ultimate Gemini.
+Antigravity desktop UI themes + Scene Deck MCP Apps plugin (**v8.0.0**). Keeps Antigravity's built-in Dark mode UI colors untouched with zero platforms, soft edge ambient glows, and two completely independent sidebar panels:
 
-## What's New in v7.0.0
-- **Left & Right Split Companions:** Vegeta and Gemini flank the left and right edges right above the chat input box, leaving the center open for chat messages (`s11, s12, s13, s14, s16, s17, s18, s19, s20`; `s15 Victory Fist-Bump` stays centered). Toggle **Left & Right / Center** anytime.
-- **In-App Scene Deck Panel (`Vegeta & Gemini`):** Open from Antigravity's **side pane `+` menu** or **left sidebar**:
-  - **Shuffle Now**, **Prev**, and **Next** buttons
-  - **Real true-random timer** (`Off` / `5m` / `15m` / `30m`, default `15m`) that runs in Python and persists across chat switches
-  - **Pool filter:** `All 20` / `Companions` / `Combat`
-  - **Layout toggle:** `Left & Right` / `Center`
-  - **Clickable 20-scene thumbnail picker**
+## 1. `Trinity Scenes` *(NEW in v8.0.0)*
+Separate sidebar / side-pane `+` panel and preset (**`The Trinity — Sanguinius, Vegeta & Gimi`**) featuring **12 pure Japanese anime scenes** (`t01–t12`):
+- **Sanguinius** (`#1 + #4` burnished bronze-gold Primarch armor & `#2` Fierce Battle-Angel with Blade Encarmine for action poses)
+- **Ultra Ego Vegeta**
+- **`#3` Gimi & `#7` Anti** (cosmic midnight-sapphire & obsidian-gold twin sisters)
+- **Animated `BG-1 + BG-5` Dark Backdrop:** pitch-dark readable center with soft gold/crimson, purple & sapphire corner glows, drifting golden feathers on the left, and glowing cyan silk mist + stars on the right.
+- **Controls:** `Shuffle Now`, `Prev / Next`, `Pool` (`All 12` / `Cozy` / `Action`), `Layout` (`Left & Right` / `Center`), `Size` (`Tiny` / `Small` / `Medium`), `Timer` (`Off` / `5m` / `15m` / `30m`), and clickable 12-scene picker (`8` clean split scenes `t01–t08` + `4` full centered action/council squads `t09–t12`).
 
-## Presets (Settings > Appearance > Preset)
-- **Ultra Ego Vegeta** (`vegeta-ultra-ego`) — Live Scene Deck-driven HD wallpaper (`assets/live-home.svg` + `assets/live-chatcol.svg`), defaulting to `#12 Watching You Type` (Left & Right Split) in Chat and `#18 Hype Squad Cheer` on Home.
-- **Ultra Ego Vegeta — Companions HD** (`vegeta-ultra-ego-companions`) — Static fallback 10-scene rotation (`#11–#20`, Left & Right Split in Chat).
-- **Ultra Ego Vegeta — Combat HD** (`vegeta-ultra-ego-combat`) — Static fallback 10-scene rotation (`#1–#10`).
+## 2. `Vegeta & Gemini` *(Untouched)*
+Original 20-scene pack (`s01–s20`) with its own 3 presets:
+- **Ultra Ego Vegeta** (`vegeta-ultra-ego`) — live Scene Deck-driven wallpaper.
+- **Ultra Ego Vegeta — Companions HD** (`vegeta-ultra-ego-companions`) — static 10-scene Left & Right Split fallback.
+- **Ultra Ego Vegeta — Combat HD** (`vegeta-ultra-ego-combat`) — static 10-scene combat fallback.
 
 ## Sync on Another Machine
 ```sh
-git -C ~/.gemini/config/plugins/vegeta-ultra-ego pull
+git -C ~/.gemini/config/plugins/vegeta-ultra-ego checkout -- assets/live-chatcol.svg assets/live-home.svg themes/vegeta-ultra-ego.json && git -C ~/.gemini/config/plugins/vegeta-ultra-ego pull
 ```
-Then reload/restart the Antigravity desktop app so the `vegeta-ultra-ego_scenes` MCP server and **Vegeta & Gemini** panel register. No `npm install` or `pip install` needed (pure Python 3 stdlib + pre-bundled single-file HTML UI).
+Then restart/reload the Antigravity desktop app so both MCP servers (`scenes` & `trinity`) and the **`Trinity Scenes`** sidebar entry register. Zero `npm install` or `pip install` needed.
