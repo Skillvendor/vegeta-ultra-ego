@@ -7,13 +7,13 @@
     "motion": "m-breath",
     "waistUp": false,
     "splitable": true,
-    "y2": 482,
+    "y2": 483,
     "fullSize": [
       320,
       320
     ],
     "leftSize": [
-      170,
+      172,
       260
     ],
     "rightSize": [
@@ -35,7 +35,7 @@
       320
     ],
     "leftSize": [
-      188,
+      190,
       260
     ],
     "rightSize": [
@@ -51,17 +51,17 @@
     "motion": "m-cozy",
     "waistUp": false,
     "splitable": true,
-    "y2": 482,
+    "y2": 483,
     "fullSize": [
       320,
       320
     ],
     "leftSize": [
-      168,
+      166,
       260
     ],
     "rightSize": [
-      130,
+      128,
       260
     ]
   },
@@ -101,7 +101,7 @@
       320
     ],
     "leftSize": [
-      222,
+      224,
       260
     ],
     "rightSize": [
@@ -123,7 +123,7 @@
       320
     ],
     "leftSize": [
-      166,
+      186,
       260
     ],
     "rightSize": [
@@ -149,7 +149,7 @@
       260
     ],
     "rightSize": [
-      210,
+      208,
       260
     ]
   },
@@ -171,7 +171,7 @@
       260
     ],
     "rightSize": [
-      198,
+      150,
       260
     ]
   },
@@ -193,7 +193,7 @@
       260
     ],
     "rightSize": [
-      156,
+      158,
       260
     ]
   },
