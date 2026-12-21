@@ -7,7 +7,7 @@
   },
   "wallpapers": {
     "home": {
-      "src": "assets/live/home-64.svg",
+      "src": "assets/live/home-65.svg",
       "rendering": "auto",
       "opacity": 1
     },
@@ -17,7 +17,7 @@
       "opacity": 1
     },
     "chatColumn": {
-      "src": "assets/live/chatcol-64.svg",
+      "src": "assets/live/chatcol-65.svg",
       "rendering": "auto",
       "opacity": 0.68
     }

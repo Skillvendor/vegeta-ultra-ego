@@ -48,15 +48,23 @@ BOY_KEYS = (
 GIMI_KEYS = (
     "gimi_coder", "gimi_aha", "gimi_glide", "gimi_shush",
     "gimi_peek", "gimi_tablet", "gimi_ribbon", "chibi_chase", "chibi_check",
+    "gimi_boba", "gimi_glasses", "gimi_cheer", "gimi_wave",
+    "gimi_stretch", "gimi_magnify", "gimi_juggle", "gimi_nap",
 )
-GIMI_VALID_MODES = ("auto", "holo_coder", "roamer", "familiars", "conductor", "duo")
+GIMI_VALID_MODES = ("auto", "coder_life", "roam_tour", "chibi_squad", "ribbon_referee", "night_cozy", "duo")
+GIMI_LEGACY_MAP = {
+    "holo_coder": "coder_life",
+    "roamer": "roam_tour",
+    "familiars": "chibi_squad",
+    "conductor": "ribbon_referee",
+}
 GIMI_AUTO_MAP = {
-    "a01": "holo_coder", "a02": "roamer", "a03": "familiars", "a04": "holo_coder",
-    "a05": "conductor", "a06": "conductor", "a07": "roamer", "a08": "familiars",
+    "a01": "coder_life", "a02": "roam_tour", "a03": "chibi_squad", "a04": "boba_juggle",
+    "a05": "ribbon_referee", "a06": "ribbon_patrol", "a07": "night_cozy", "a08": "ship_party",
 }
 GIMI_HOME_POSE = {
-    "a01": "gimi_coder", "a02": "gimi_glide", "a03": "gimi_tablet", "a04": "gimi_coder",
-    "a05": "gimi_ribbon", "a06": "gimi_shush", "a07": "gimi_glide", "a08": "gimi_aha",
+    "a01": "gimi_coder", "a02": "gimi_wave", "a03": "gimi_glasses", "a04": "gimi_boba",
+    "a05": "gimi_ribbon", "a06": "gimi_magnify", "a07": "gimi_juggle", "a08": "gimi_cheer",
 }
 
 ANTI_FLIP_IDS = {"a01", "a02", "a03", "a04", "a07"}
@@ -526,6 +534,7 @@ class AssistantDeckServer:
             st["filter"] = "all"
         if st.get("fight") not in CYCLE_SECONDS:
             st["fight"] = "lively"
+        st["gimiMode"] = GIMI_LEGACY_MAP.get(st.get("gimiMode"), st.get("gimiMode"))
         if st.get("gimiMode") not in GIMI_VALID_MODES:
             st["gimiMode"] = "auto"
         if st.get("twinsLayout") not in ("split", "right", "left"):
@@ -865,7 +874,8 @@ class AssistantDeckServer:
         )
 
     def _resolve_gimi_mode(self, aid, gimi_mode):
-        if gimi_mode in ("holo_coder", "roamer", "familiars", "conductor", "duo"):
+        gimi_mode = GIMI_LEGACY_MAP.get(gimi_mode, gimi_mode)
+        if gimi_mode in ("coder_life", "roam_tour", "chibi_squad", "boba_juggle", "ribbon_referee", "ribbon_patrol", "night_cozy", "ship_party", "duo"):
             return gimi_mode
         return GIMI_AUTO_MAP.get(aid, "holo_coder")
 
@@ -884,7 +894,7 @@ class AssistantDeckServer:
                 '<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">'
                 f"<defs>{GIMI_DEFS}</defs><style>{TWINS_CSS}{g_css}</style>"
                 '<svg x="0" y="0" width="100%" height="100%" viewBox="0 0 864 800" preserveAspectRatio="xMidYMax meet">'
-                f'<g opacity="{cl["twins"]}" style="--gcycle:9.0s">{g_body}{q_svg}</g>'
+                f'<g opacity="{cl["twins"]}" style="--gcycle:26.0s">{g_body}{q_svg}</g>'
                 "</svg></svg>"
             )
 
@@ -1109,6 +1119,7 @@ class AssistantDeckServer:
                     self.state["homeScene"] = pool[1 % len(pool)]
             if fight in CYCLE_SECONDS:
                 self.state["fight"] = fight
+            gimi_mode = GIMI_LEGACY_MAP.get(gimi_mode, gimi_mode)
             if gimi_mode in GIMI_VALID_MODES:
                 self.state["gimiMode"] = gimi_mode
             if twins_layout in ("split", "right", "left"):
@@ -1163,7 +1174,7 @@ class AssistantDeckServer:
                 "result": {
                     "protocolVersion": params.get("protocolVersion") or DEFAULT_PROTOCOL,
                     "capabilities": {"tools": {}, "resources": {}},
-                    "serverInfo": {"name": "pantheon-assistant", "version": "16.0.0"},
+                    "serverInfo": {"name": "pantheon-assistant", "version": "17.0.0"},
                 },
             }
 
@@ -1226,7 +1237,7 @@ class AssistantDeckServer:
                         "properties": {
                             "filter": {"type": "string", "enum": ["all", "brawl", "breakup"]},
                             "fight": {"type": "string", "enum": ["chill", "lively", "chaos"]},
-                            "gimiMode": {"type": "string", "enum": ["auto", "holo_coder", "roamer", "familiars", "conductor", "duo"]},
+                            "gimiMode": {"type": "string", "enum": ["auto", "coder_life", "roam_tour", "chibi_squad", "ribbon_referee", "night_cozy", "duo", "holo_coder", "roamer", "familiars", "conductor"]},
                             "twinsLayout": {"type": "string", "enum": ["split", "right", "left"]},
                             "clarity": {"type": "string", "enum": ["subtle", "balanced", "vivid"]},
                             "size": {"type": "string", "enum": ["micro", "tiny", "small", "medium"]},

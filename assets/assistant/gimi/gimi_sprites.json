@@ -34,5 +34,37 @@
   "chibi_check": [
     140,
     118
+  ],
+  "gimi_boba": [
+    108,
+    220
+  ],
+  "gimi_glasses": [
+    110,
+    220
+  ],
+  "gimi_cheer": [
+    122,
+    220
+  ],
+  "gimi_wave": [
+    108,
+    220
+  ],
+  "gimi_stretch": [
+    108,
+    220
+  ],
+  "gimi_magnify": [
+    104,
+    220
+  ],
+  "gimi_juggle": [
+    110,
+    220
+  ],
+  "gimi_nap": [
+    220,
+    192
   ]
 }
