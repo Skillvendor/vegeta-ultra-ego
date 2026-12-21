@@ -250,8 +250,11 @@ container holding the app. Specify either width or maxWidth, and either height o
             ${a("coder_life","Holo")}
             ${a("roam_tour","Roam")}
             ${a("chibi_squad","Chibis")}
+            ${a("boba_juggle","Boba")}
             ${a("ribbon_referee","Ribbon")}
+            ${a("ribbon_patrol","Patrol")}
             ${a("night_cozy","Cozy")}
+            ${a("ship_party","Party")}
             ${a("duo","+Anti")}
           </div>
         </div>
@@ -294,10 +297,10 @@ container holding the app. Specify either width or maxWidth, and either height o
 
       <div class="grid-header">
         <span>Scenes (${i.length})</span>
-        <span class="grid-hint">8 Unique 5-Act Gimi Stories &bull; Causal Boys Brawl Far-Left</span>
+        <span class="grid-hint">8 Unique 16s 5-Act Solo Gimi Stories &bull; Causal Boys Brawl Far-Left</span>
       </div>
       <section class="scene-grid">${p}</section>
-      <div class="deck-foot">Applies to <strong>The Pantheon \u2014 Coding Assistant (Gemi &amp; Anti)</strong> preset (Settings &gt; Appearance &gt; Preset).</div>
+      <div class="deck-foot">Applies to <strong>The Pantheon \u2014 Coding Assistant (Solo Gimi)</strong> preset (Settings &gt; Appearance &gt; Preset).</div>
     </div>
   `,document.getElementById("btn-shuffle")?.addEventListener("click",()=>{Ae("shuffle_assistant",{})}),document.getElementById("btn-prev")?.addEventListener("click",()=>{Ae("set_assistant_scene",{direction:"prev"})}),document.getElementById("btn-next")?.addEventListener("click",()=>{Ae("set_assistant_scene",{direction:"next"})}),Be.querySelectorAll("[data-filter]").forEach(m=>{m.addEventListener("click",()=>{Ae("set_assistant_config",{filter:m.dataset.filter})})}),Be.querySelectorAll("[data-fight]").forEach(m=>{m.addEventListener("click",()=>{Ae("set_assistant_config",{fight:m.dataset.fight})})}),Be.querySelectorAll("[data-gimi]").forEach(m=>{m.addEventListener("click",()=>{Ae("set_assistant_config",{gimiMode:m.dataset.gimi})})}),Be.querySelectorAll("[data-clarity]").forEach(m=>{m.addEventListener("click",()=>{Ae("set_assistant_config",{clarity:m.dataset.clarity})})}),Be.querySelectorAll("[data-size]").forEach(m=>{m.addEventListener("click",()=>{Ae("set_assistant_config",{size:m.dataset.size})})}),Be.querySelectorAll("[data-quotes]").forEach(m=>{m.addEventListener("click",()=>{Ae("set_assistant_config",{quotes:m.dataset.quotes==="1"})})}),Be.querySelectorAll("[data-interval]").forEach(m=>{m.addEventListener("click",()=>{Ae("set_assistant_config",{intervalMinutes:Number(m.dataset.interval)})})}),Be.querySelectorAll("[data-scene]").forEach(m=>{m.addEventListener("click",()=>{Ae("set_assistant_scene",{sceneId:m.dataset.scene})})})}Di.ontoolresult=e=>{e&&e.structuredContent&&T$(e.structuredContent)};Di.onhostcontextchanged=e=>{e.theme&&Hp(e.theme),e.styles?.variables&&Kp(e.styles.variables)};async function _z(){Es();try{await Di.connect();let e=Di.getHostContext();e?.theme&&Hp(e.theme),e?.styles?.variables&&Kp(e.styles.variables),P$||(P$=window.setInterval(bz,1e3)),await Ae("get_assistant_state",{},!1)}catch(e){Be.innerHTML=`<div class="deck-loading">Unable to connect to Pantheon Assistant: ${zt(e instanceof Error?e.message:String(e))}</div>`}}_z();})();
 </script>

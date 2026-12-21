@@ -87,7 +87,7 @@ def _actor_css(pref, wps):
         f"{_fn(p)}%{{transform:translate({_fn(x)}px,{_fn(y)}px) rotate({_fn(r)}deg) scale({_fn(sx)},{_fn(sy)});opacity:{_fn(op)}}}"
         for p, x, y, r, sx, sy, _, op in nw
     )
-    css = f".ga-{pref}{{animation:gk-{pref} var(--gcycle,26s) linear infinite}}@keyframes gk-{pref}{{{stops}}}"
+    css = f".ga-{pref}{{animation:gk-{pref} var(--gcycle,16s) linear infinite}}@keyframes gk-{pref}{{{stops}}}"
     poses = []
     for wp in nw:
         if wp[6] not in poses:
@@ -115,7 +115,7 @@ def _actor_css(pref, wps):
         pstops = "".join(f"{_fn(t)}%{{opacity:{v}}}" for t, v in sorted(ev.items()))
         pstops += f"100%{{opacity:{1 if active0 else 0}}}"
         cn = f"gp-{pref}-{pidx}"
-        css += f".{cn}{{animation:gk-{cn} var(--gcycle,26s) step-end infinite}}@keyframes gk-{cn}{{{pstops}}}"
+        css += f".{cn}{{animation:gk-{cn} var(--gcycle,16s) step-end infinite}}@keyframes gk-{cn}{{{pstops}}}"
     return css, poses, pmap
 
 
@@ -129,7 +129,7 @@ def _fx_css(pref, frames):
         f"{_fn(p)}%{{transform:translate({_fn(x)}px,{_fn(y)}px) rotate({_fn(r)}deg) scale({_fn(sx)},{_fn(sy)});opacity:{_fn(op)}}}"
         for p, x, y, r, sx, sy, op in s
     )
-    return f".gx-{pref}{{animation:gkx-{pref} var(--gcycle,26s) linear infinite}}@keyframes gkx-{pref}{{{stops}}}"
+    return f".gx-{pref}{{animation:gkx-{pref} var(--gcycle,16s) linear infinite}}@keyframes gkx-{pref}{{{stops}}}"
 
 
 def _eval_lin(frames, pct):
@@ -185,73 +185,83 @@ def _gimi_spec(mode, sz_cfg):
     if mode == "coder_life":
         gimi = [
             (0, 766, ry, 0, 1, 1, "gimi_coder", 1),
-            (10, 766, ry - 3, 0, 1, 1, "gimi_coder", 1),
+            (10, 760, ry - 6, -1.5, 1, 1, "gimi_coder", 1),
             (20, 766, ry, 0, 1, 1, "gimi_coder", 1),
-            (20.2, 766, ry, 0, 1, 1, "gimi_glasses", 1),
-            (38, 766, ry - 3, -1, 1, 1, "gimi_glasses", 1),
-            (38.2, 766, ry, 0, -1, 1, "gimi_aha", 1),
-            (54, 766, ry - 4, -1.5, -1, 1, "gimi_aha", 1),
+            (20.2, 756, ry - 2, -1, 1, 1, "gimi_glasses", 1),
+            (30, 750, ry - 6, -2, 1, 1, "gimi_glasses", 1),
+            (38, 752, ry - 2, -1, 1, 1, "gimi_glasses", 1),
+            (38.2, 754, ry - 2, -1, -1, 1, "gimi_aha", 1),
+            (46, 764, ry - 14, -2.5, -1, 1, "gimi_aha", 1),
+            (54, 766, ry, 0, -1, 1, "gimi_aha", 1),
             (54.2, 766, ry, 0, 1, 1, "gimi_cheer", 1),
-            (68, 766, ry - 6, 0, 1, 1, "gimi_cheer", 1),
-            (72, 766, ry, 0, 1, 1, "gimi_boba", 1),
-            (86, 766, ry - 3, 0, 1, 1, "gimi_boba", 1),
-            (86.2, 766, ry, 0, 1, 1, "gimi_wave", 1),
-            (96, 766, ry - 2, 0, 1, 1, "gimi_wave", 1),
+            (59, 764, ry - 18, -2, 1, 1, "gimi_cheer", 1),
+            (63, 766, ry - 4, 0, 1, 1, "gimi_cheer", 1),
+            (67, 768, ry - 14, 2, 1, 1, "gimi_cheer", 1),
+            (72, 772, ry, 0, 1, 1, "gimi_boba", 1),
+            (80, 772, ry - 5, 1, 1, 1, "gimi_boba", 1),
+            (86, 770, ry, 0, 1, 1, "gimi_boba", 1),
+            (86.2, 768, ry, 0, 1, 1, "gimi_wave", 1),
+            (92, 762, ry - 7, -1.5, 1, 1, "gimi_wave", 1),
             (99.8, 766, ry, 0, 1, 1, "gimi_coder", 1),
         ]
         actors.append(("g", gimi, sw, sh, "gAuraCyan"))
         fxs.append(("fx", "cd", "gCodeCard", [
             (0, 680, 616, -4, 0.9, 0.9, 0.9),
-            (20, 680, 608, -2, 0.94, 0.94, 0.95),
-            (38, 680, 616, -4, 0.9, 0.9, 0.85),
-            (50, 680, 612, 0, 0.98, 0.98, 0.98),
+            (18, 676, 604, -1, 0.96, 0.96, 0.96),
+            (38, 680, 614, -4, 0.9, 0.9, 0.85),
+            (50, 678, 608, 0, 0.98, 0.98, 0.98),
             (70, 680, 616, -4, 0.85, 0.85, 0),
             (100, 680, 616, -4, 0.9, 0.9, 0.9),
         ]))
         fxs.append(("fx", "wn", "gWarnCard", [
             (0, 822, 594, 4, 0.72, 0.72, 0),
             (18, 822, 594, 4, 0.72, 0.72, 0),
-            (22, 822, 588, 2, 0.82, 0.82, 0.95),
-            (37, 822, 592, 4, 0.82, 0.82, 0.92),
+            (22, 814, 584, 2, 0.86, 0.86, 0.96),
+            (37, 816, 590, 4, 0.84, 0.84, 0.92),
             (40, 822, 594, 4, 0.3, 0.3, 0),
             (100, 822, 594, 4, 0.3, 0.3, 0),
         ]))
         fxs.append(("fx", "bulb", "gBulb", [
             (0, 804, round(ry - sh * 0.9, 1), 0, 0.2, 0.2, 0),
             (37, 804, round(ry - sh * 0.9, 1), 0, 0.2, 0.2, 0),
-            (40, 804, round(ry - sh * 0.98, 1), 0, 1.15, 1.15, 1),
-            (52, 804, round(ry - sh * 0.99, 1), 6, 1.0, 1.0, 0.98),
+            (41, 802, round(ry - sh * 1.04, 1), 0, 1.2, 1.2, 1),
+            (52, 804, round(ry - sh * 1.0, 1), 6, 1.02, 1.02, 0.98),
             (55, 804, round(ry - sh * 0.9, 1), 0, 0.2, 0.2, 0),
             (100, 804, round(ry - sh * 0.9, 1), 0, 0.2, 0.2, 0),
         ]))
         fxs.append(("fx", "cnf", "gConfetti", [
             (0, 766, 586, 0, 0.3, 0.3, 0),
             (54, 766, 586, 0, 0.3, 0.3, 0),
-            (58, 766, 570, 8, 1.18, 1.18, 1),
-            (70, 766, 610, 24, 1.32, 1.32, 0),
-            (100, 766, 610, 24, 0.3, 0.3, 0),
+            (59, 766, 564, 8, 1.24, 1.24, 1),
+            (70, 766, 610, 26, 1.36, 1.36, 0),
+            (100, 766, 610, 26, 0.3, 0.3, 0),
         ]))
 
     elif mode == "roam_tour":
         gimi = [
             (0, 766, ry, 0, 1, 1, "gimi_wave", 1),
+            (7, 760, ry - 7, -1.5, 1, 1, "gimi_wave", 1),
             (14, 766, ry - 3, 0, 1, 1, "gimi_wave", 1),
-            (14.2, 766, ry - 12, -4, 1, 1, "gimi_glide", 1),
+            (14.2, 766, ry - 14, -5, 1, 1, "gimi_glide", 1),
             (28, 560, 682, -5, 1, 1, "gimi_glide", 1),
             (28.2, 560, ry, 0, 1, 1, "gimi_magnify", 1),
-            (42, 560, ry - 3, -2, 1, 1, "gimi_magnify", 1),
-            (42.2, 550, 682, -4, 1, 1, "gimi_glide", 1),
-            (49, 432, 684, -3, 1, 1, "gimi_glide", 1),
+            (35, 552, ry - 5, -2.5, 1, 1, "gimi_magnify", 1),
+            (42, 558, ry - 2, -1, 1, 1, "gimi_magnify", 1),
+            (42.2, 550, 680, -4, 1, 1, "gimi_glide", 1),
+            (49, 432, 682, -3, 1, 1, "gimi_glide", 1),
             (49.2, 432, 696, 0, 0.72, 0.72, "gimi_peek", 1),
-            (62, 432, 692, 0, 0.72, 0.72, "gimi_peek", 1),
-            (62.2, 422, 680, -6, 1, 1, "gimi_glide", 1),
-            (70, 114, 692, -3, 1, 1, "gimi_glide", 1),
+            (55, 432, 686, -1.5, 0.74, 0.74, "gimi_peek", 1),
+            (62, 432, 694, 1, 0.72, 0.72, "gimi_peek", 1),
+            (62.2, 422, 678, -6, 1, 1, "gimi_glide", 1),
+            (70, 114, 690, -3, 1, 1, "gimi_glide", 1),
             (70.2, 112, 696, 0, 0.88, 0.88, "gimi_shush", 1),
-            (80, 112, 692, -2, 0.88, 0.88, "gimi_shush", 1),
-            (80.2, 118, 680, 4, -1, 1, "gimi_glide", 1),
-            (88.8, 766, 704, 0, -1, 1, "gimi_glide", 1),
+            (75, 108, 690, -2.5, 0.88, 0.88, "gimi_shush", 1),
+            (80, 112, 694, -1, 0.88, 0.88, "gimi_shush", 1),
+            (80.2, 118, 678, 5, -1, 1, "gimi_glide", 1),
+            (88.8, 766, 702, 0, -1, 1, "gimi_glide", 1),
             (89, 766, ry, 0, 1, 1, "gimi_stretch", 1),
-            (95, 766, ry - 4, 0, 1, 1, "gimi_stretch", 1),
+            (92.5, 766, ry - 10, 0, 1, 1, "gimi_stretch", 1),
+            (95, 766, ry - 2, 0, 1, 1, "gimi_stretch", 1),
             (95.2, 766, ry, 0, 1, 1, "gimi_boba", 1),
             (100, 766, ry, 0, 1, 1, "gimi_boba", 1),
         ]
@@ -259,7 +269,7 @@ def _gimi_spec(mode, sz_cfg):
         fxs.append(("fx", "cd", "gCodeCard", [
             (0, 492, 622, -3, 0.85, 0.85, 0),
             (27, 492, 622, -3, 0.85, 0.85, 0),
-            (30, 492, 616, -2, 0.9, 0.9, 0.95),
+            (30, 492, 612, -2, 0.94, 0.94, 0.96),
             (41, 492, 620, -3, 0.9, 0.9, 0.92),
             (44, 492, 622, -3, 0.3, 0.3, 0),
             (100, 492, 622, -3, 0.3, 0.3, 0),
@@ -267,22 +277,27 @@ def _gimi_spec(mode, sz_cfg):
         fxs.append(("fx", "shh", "gSpark", [
             (0, 62, 624, 0, 0.2, 0.2, 0),
             (70, 62, 624, 0, 0.2, 0.2, 0),
-            (74, 42, 616, 16, 1.25, 1.25, 0.95),
-            (80, 28, 608, 36, 0.3, 0.3, 0),
-            (100, 28, 608, 0, 0.2, 0.2, 0),
+            (74, 42, 614, 16, 1.35, 1.35, 0.98),
+            (80, 28, 606, 36, 0.3, 0.3, 0),
+            (100, 28, 606, 0, 0.2, 0.2, 0),
         ]))
 
     elif mode == "chibi_squad":
         gimi = [
             (0, 772, ry, 0, 1, 1, "gimi_glasses", 1),
-            (22, 772, ry - 3, 0, 1, 1, "gimi_glasses", 1),
-            (22.2, 772, ry, 0, 1, 1, "gimi_tablet", 1),
-            (58, 772, ry - 3, 0, 1, 1, "gimi_tablet", 1),
-            (58.2, 772, ry, 0, 1, 1, "gimi_cheer", 1),
-            (72, 772, ry - 6, 0, 1, 1, "gimi_cheer", 1),
-            (72.2, 772, ry, 0, 1, 1, "gimi_juggle", 1),
-            (88, 772, ry - 3, 0, 1, 1, "gimi_juggle", 1),
+            (11, 762, ry - 5, -1.5, 1, 1, "gimi_glasses", 1),
+            (22, 756, ry - 3, -1, 1, 1, "gimi_glasses", 1),
+            (22.2, 754, ry - 5, -1.5, 1, 1, "gimi_tablet", 1),
+            (40, 748, ry - 8, -2, 1, 1, "gimi_tablet", 1),
+            (58, 764, ry - 3, 0, 1, 1, "gimi_tablet", 1),
+            (58.2, 768, ry, 0, 1, 1, "gimi_cheer", 1),
+            (65, 768, ry - 16, -2, 1, 1, "gimi_cheer", 1),
+            (72, 766, ry - 3, 0, 1, 1, "gimi_cheer", 1),
+            (72.2, 764, ry - 8, -1, 1, 1, "gimi_juggle", 1),
+            (80, 758, ry - 12, 1.5, 1, 1, "gimi_juggle", 1),
+            (88, 768, ry - 3, 0, 1, 1, "gimi_juggle", 1),
             (88.2, 772, ry, 0, 1, 1, "gimi_wave", 1),
+            (94, 766, ry - 6, -1, 1, 1, "gimi_wave", 1),
             (100, 772, ry, 0, 1, 1, "gimi_wave", 1),
         ]
         ch_a = [
@@ -321,7 +336,7 @@ def _gimi_spec(mode, sz_cfg):
         fxs.append(("fx", "chk", "gCheckRing", [
             (0, 720, 626, 0, 0.2, 0.2, 0),
             (57, 720, 626, 0, 0.2, 0.2, 0),
-            (61, 720, 626, 0, 1.2, 1.2, 1),
+            (61, 720, 624, 0, 1.24, 1.24, 1),
             (72, 720, 616, 0, 0.3, 0.3, 0),
             (100, 720, 620, 0, 0.2, 0.2, 0),
         ]))
@@ -329,40 +344,45 @@ def _gimi_spec(mode, sz_cfg):
     elif mode == "boba_juggle":
         gimi = [
             (0, 766, ry, 0, 1, 1, "gimi_coder", 1),
-            (22, 766, ry - 3, 0, 1, 1, "gimi_coder", 1),
-            (22.2, 766, ry, 0, 1, 1, "gimi_stretch", 1),
-            (36, 766, ry - 5, 0, 1, 1, "gimi_stretch", 1),
-            (36.2, 766, ry, 0, 1, 1, "gimi_boba", 1),
-            (56, 766, ry - 3, 0, 1, 1, "gimi_boba", 1),
-            (56.2, 766, ry, 0, 1, 1, "gimi_juggle", 1),
-            (78, 766, ry - 4, 0, 1, 1, "gimi_juggle", 1),
-            (78.2, 766, ry, 0, -1, 1, "gimi_aha", 1),
-            (92, 766, ry - 3, -1.5, -1, 1, "gimi_aha", 1),
+            (11, 756, ry - 5, -1.5, 1, 1, "gimi_coder", 1),
+            (22, 764, ry - 2, 0, 1, 1, "gimi_coder", 1),
+            (22.2, 764, ry - 2, 0, 1, 1, "gimi_stretch", 1),
+            (29, 766, ry - 12, 0, 1, 1, "gimi_stretch", 1),
+            (36, 756, ry - 4, -1, 1, 1, "gimi_stretch", 1),
+            (36.2, 752, ry - 2, -1, 1, 1, "gimi_boba", 1),
+            (46, 738, ry - 4, -1.5, 1, 1, "gimi_boba", 1),
+            (56, 744, ry - 2, 0, 1, 1, "gimi_boba", 1),
+            (56.2, 748, ry - 4, 0, 1, 1, "gimi_juggle", 1),
+            (67, 756, ry - 14, 1.5, 1, 1, "gimi_juggle", 1),
+            (78, 764, ry - 4, 0, 1, 1, "gimi_juggle", 1),
+            (78.2, 764, ry - 2, -1, -1, 1, "gimi_aha", 1),
+            (85, 768, ry - 16, -2.5, -1, 1, "gimi_aha", 1),
+            (92, 766, ry - 2, 0, -1, 1, "gimi_aha", 1),
             (92.2, 766, ry, 0, 1, 1, "gimi_coder", 1),
             (100, 766, ry, 0, 1, 1, "gimi_coder", 1),
         ]
         actors.append(("g", gimi, sw, sh, "gAuraCyan"))
         fxs.append(("fx", "cd", "gCodeCard", [
             (0, 682, 616, -4, 0.9, 0.9, 0.92),
-            (22, 682, 608, -2, 0.94, 0.94, 0.92),
+            (20, 678, 604, -1, 0.96, 0.96, 0.94),
             (26, 682, 616, -4, 0.3, 0.3, 0),
             (92, 682, 616, -4, 0.3, 0.3, 0),
-            (96, 682, 612, -3, 0.9, 0.9, 0.92),
+            (96, 682, 610, -3, 0.92, 0.92, 0.94),
             (100, 682, 616, -4, 0.9, 0.9, 0.92),
         ]))
         fxs.append(("fx", "sp", "gSpark", [
             (0, 720, 610, 0, 0.2, 0.2, 0),
-            (56, 720, 610, 0, 0.2, 0.2, 0),
-            (64, 704, 594, 18, 0.95, 0.95, 0.95),
-            (72, 738, 586, 36, 0.9, 0.9, 0.9),
-            (79, 720, 610, 52, 0.2, 0.2, 0),
+            (56, 718, 608, 0, 0.2, 0.2, 0),
+            (63, 698, 586, 18, 1.05, 1.05, 0.98),
+            (71, 742, 578, 36, 1.0, 1.0, 0.96),
+            (79, 720, 608, 54, 0.2, 0.2, 0),
             (100, 720, 610, 0, 0.2, 0.2, 0),
         ]))
         fxs.append(("fx", "bulb", "gBulb", [
             (0, 804, round(ry - sh * 0.9, 1), 0, 0.2, 0.2, 0),
             (77, 804, round(ry - sh * 0.9, 1), 0, 0.2, 0.2, 0),
-            (80, 804, round(ry - sh * 0.98, 1), 0, 1.15, 1.15, 1),
-            (91, 804, round(ry - sh * 0.98, 1), 6, 1.0, 1.0, 0.98),
+            (81, 804, round(ry - sh * 1.04, 1), 0, 1.2, 1.2, 1),
+            (91, 804, round(ry - sh * 0.99, 1), 6, 1.02, 1.02, 0.98),
             (93, 804, round(ry - sh * 0.9, 1), 0, 0.2, 0.2, 0),
             (100, 804, round(ry - sh * 0.9, 1), 0, 0.2, 0.2, 0),
         ]))
@@ -370,16 +390,22 @@ def _gimi_spec(mode, sz_cfg):
     elif mode == "ribbon_referee":
         gimi = [
             (0, 774, ry, 0, 1, 1, "gimi_tablet", 1),
-            (16, 774, ry - 3, 0, 1, 1, "gimi_tablet", 1),
-            (16.2, 774, ry, 0, 1, 1, "gimi_magnify", 1),
-            (30, 774, ry - 3, 0, 1, 1, "gimi_magnify", 1),
-            (30.2, 766, ry, 0, 1, 1, "gimi_ribbon", 1),
-            (58, 766, ry - 4, 0, 1, 1, "gimi_ribbon", 1),
-            (58.2, 770, 696, 0, 0.88, 0.88, "gimi_shush", 1),
-            (72, 770, 692, -2, 0.88, 0.88, "gimi_shush", 1),
-            (72.2, 774, ry, 0, 1, 1, "gimi_wave", 1),
-            (86, 774, ry - 3, 0, 1, 1, "gimi_wave", 1),
-            (86.2, 774, ry, 0, 1, 1, "gimi_boba", 1),
+            (8, 764, ry - 6, -1.5, 1, 1, "gimi_tablet", 1),
+            (16, 754, ry - 2, -1, 1, 1, "gimi_tablet", 1),
+            (16.2, 752, ry - 2, -1, 1, 1, "gimi_magnify", 1),
+            (23, 746, ry - 4, -2.5, 1, 1, "gimi_magnify", 1),
+            (30, 756, ry - 2, -1, 1, 1, "gimi_magnify", 1),
+            (30.2, 762, ry - 2, 0, 1, 1, "gimi_ribbon", 1),
+            (44, 764, ry - 8, -1.5, 1, 1, "gimi_ribbon", 1),
+            (58, 754, ry - 2, 0, 1, 1, "gimi_ribbon", 1),
+            (58.2, 742, 696, 0, 0.88, 0.88, "gimi_shush", 1),
+            (65, 726, 694, -2.5, 0.88, 0.88, "gimi_shush", 1),
+            (72, 748, 696, -1, 0.88, 0.88, "gimi_shush", 1),
+            (72.2, 764, ry, 0, 1, 1, "gimi_wave", 1),
+            (79, 770, ry - 7, 1, 1, 1, "gimi_wave", 1),
+            (86, 772, ry - 2, 0, 1, 1, "gimi_wave", 1),
+            (86.2, 772, ry, 0, 1, 1, "gimi_boba", 1),
+            (93, 772, ry - 5, 1, 1, 1, "gimi_boba", 1),
             (100, 774, ry, 0, 1, 1, "gimi_boba", 1),
         ]
         actors.append(("g", gimi, sw * 1.38, sh, "gAuraCyan"))
@@ -390,8 +416,8 @@ def _gimi_spec(mode, sz_cfg):
         fxs.append(("fx", "orb", "gSpark", [
             (0, 44, 604, 0, 0.2, 0.2, 0),
             (38, 44, 604, 0, 0.2, 0.2, 0),
-            (42, 44, 604, 14, 1.5, 1.5, 1),
-            (56, 44, 604, 38, 1.2, 1.2, 0.9),
+            (42, 44, 604, 14, 1.55, 1.55, 1),
+            (56, 44, 604, 38, 1.25, 1.25, 0.92),
             (62, 44, 604, 52, 0.2, 0.2, 0),
             (100, 44, 604, 0, 0.2, 0.2, 0),
         ]))
@@ -399,18 +425,23 @@ def _gimi_spec(mode, sz_cfg):
     elif mode == "ribbon_patrol":
         gimi = [
             (0, 772, ry, 0, 1, 1, "gimi_glasses", 1),
-            (16, 772, ry - 3, 0, 1, 1, "gimi_glasses", 1),
-            (16.2, 766, ry, 0, 1, 1, "gimi_ribbon", 1),
-            (42, 766, ry - 3, 0, 1, 1, "gimi_ribbon", 1),
-            (42.2, 760, 690, -4, 1, 1, "gimi_glide", 1),
-            (54, 480, 684, -4, 1, 1, "gimi_glide", 1),
+            (8, 762, ry - 5, -1.5, 1, 1, "gimi_glasses", 1),
+            (16, 768, ry - 2, 0, 1, 1, "gimi_glasses", 1),
+            (16.2, 766, ry - 2, 0, 1, 1, "gimi_ribbon", 1),
+            (29, 764, ry - 8, -1.5, 1, 1, "gimi_ribbon", 1),
+            (42, 760, ry - 3, -1, 1, 1, "gimi_ribbon", 1),
+            (42.2, 760, 688, -4, 1, 1, "gimi_glide", 1),
+            (54, 480, 682, -4, 1, 1, "gimi_glide", 1),
             (54.2, 480, ry, 0, 1, 1, "gimi_magnify", 1),
-            (66, 480, ry - 3, 0, 1, 1, "gimi_magnify", 1),
+            (60, 472, ry - 5, -2.5, 1, 1, "gimi_magnify", 1),
+            (66, 476, ry - 2, 0, 1, 1, "gimi_magnify", 1),
             (66.2, 432, 696, 0, 0.72, 0.72, "gimi_peek", 1),
-            (78, 432, 692, 0, 0.72, 0.72, "gimi_peek", 1),
-            (78.2, 440, 684, 4, -1, 1, "gimi_glide", 1),
-            (88.8, 772, 704, 0, -1, 1, "gimi_glide", 1),
+            (72, 432, 686, -1.5, 0.74, 0.74, "gimi_peek", 1),
+            (78, 432, 694, 0, 0.72, 0.72, "gimi_peek", 1),
+            (78.2, 440, 682, 4, -1, 1, "gimi_glide", 1),
+            (88.8, 772, 702, 0, -1, 1, "gimi_glide", 1),
             (89, 772, ry, 0, 1, 1, "gimi_cheer", 1),
+            (94, 770, ry - 16, -2, 1, 1, "gimi_cheer", 1),
             (100, 772, ry, 0, 1, 1, "gimi_cheer", 1),
         ]
         actors.append(("g", gimi, sw * 1.38, sh, "gAuraCyan"))
@@ -421,8 +452,8 @@ def _gimi_spec(mode, sz_cfg):
         fxs.append(("fx", "sh", "gShieldFlash", [
             (0, 48, 604, 0, 0.2, 0.2, 0),
             (23, 48, 604, 0, 0.2, 0.2, 0),
-            (27, 48, 604, 0, 1.2, 1.2, 1),
-            (40, 48, 604, 0, 1.1, 1.1, 0.9),
+            (27, 48, 604, 0, 1.26, 1.26, 1),
+            (40, 48, 604, 0, 1.12, 1.12, 0.92),
             (44, 48, 604, 0, 0.3, 0.3, 0),
             (100, 48, 604, 0, 0.2, 0.2, 0),
         ]))
@@ -430,58 +461,71 @@ def _gimi_spec(mode, sz_cfg):
     elif mode == "night_cozy":
         gimi = [
             (0, 766, ry, 0, 1, 1, "gimi_glasses", 1),
-            (18, 766, ry - 3, 0, 1, 1, "gimi_glasses", 1),
+            (9, 758, ry - 5, -1.5, 1, 1, "gimi_glasses", 1),
+            (18, 766, ry - 2, 0, 1, 1, "gimi_glasses", 1),
             (18.2, 766, ry, 0, 1, 1, "gimi_stretch", 1),
-            (30, 766, ry - 5, 0, 1, 1, "gimi_stretch", 1),
+            (24, 766, ry - 10, 0, 1, 1, "gimi_stretch", 1),
+            (30, 762, ry - 3, 0, 1, 1, "gimi_stretch", 1),
             (30.2, 760, 696, 0, 0.72, 0.72, "gimi_nap", 1),
-            (58, 760, 694, 0, 0.72, 0.72, "gimi_nap", 1),
-            (58.2, 766, ry, 0, -1, 1, "gimi_aha", 1),
-            (70, 766, ry - 4, -1.5, -1, 1, "gimi_aha", 1),
+            (44, 760, 691, -1, 0.73, 0.73, "gimi_nap", 1),
+            (58, 760, 696, 0, 0.72, 0.72, "gimi_nap", 1),
+            (58.2, 764, ry, 0, -1, 1, "gimi_aha", 1),
+            (64, 766, ry - 16, -2.5, -1, 1, "gimi_aha", 1),
+            (70, 766, ry - 2, 0, -1, 1, "gimi_aha", 1),
             (70.2, 766, ry, 0, 1, 1, "gimi_coder", 1),
-            (84, 766, ry - 3, 0, 1, 1, "gimi_coder", 1),
-            (84.2, 766, ry, 0, 1, 1, "gimi_boba", 1),
-            (93, 766, ry - 2, 0, 1, 1, "gimi_boba", 1),
+            (77, 758, ry - 5, -1.5, 1, 1, "gimi_coder", 1),
+            (84, 766, ry - 2, 0, 1, 1, "gimi_coder", 1),
+            (84.2, 768, ry, 0, 1, 1, "gimi_boba", 1),
+            (89, 770, ry - 5, 1, 1, 1, "gimi_boba", 1),
+            (93, 768, ry, 0, 1, 1, "gimi_boba", 1),
             (93.2, 766, ry, 0, 1, 1, "gimi_wave", 1),
             (100, 766, ry, 0, 1, 1, "gimi_wave", 1),
         ]
         actors.append(("g", gimi, sw, sh, "gAuraCyan"))
         fxs.append(("fx", "cd", "gCodeCard", [
             (0, 682, 616, -4, 0.9, 0.9, 0.88),
-            (18, 682, 608, -2, 0.94, 0.94, 0.9),
+            (16, 678, 604, -1, 0.96, 0.96, 0.92),
             (22, 682, 616, -4, 0.3, 0.3, 0),
             (70, 682, 616, -4, 0.3, 0.3, 0),
-            (74, 682, 612, -3, 0.92, 0.92, 0.94),
+            (74, 680, 610, -2, 0.94, 0.94, 0.96),
             (85, 682, 616, -4, 0.3, 0.3, 0),
             (100, 682, 616, -4, 0.3, 0.3, 0),
         ]))
         fxs.append(("fx", "zz", "gZzz", [
             (0, 814, 640, 0, 0.3, 0.3, 0),
             (30, 814, 640, 0, 0.3, 0.3, 0),
-            (36, 818, 620, 0, 1.0, 1.0, 0.95),
-            (46, 822, 600, 0, 1.15, 1.15, 0.9),
-            (57, 826, 580, 0, 1.25, 1.25, 0),
-            (100, 826, 580, 0, 0.3, 0.3, 0),
+            (36, 818, 618, 0, 1.05, 1.05, 0.96),
+            (46, 822, 598, 0, 1.18, 1.18, 0.92),
+            (57, 826, 578, 0, 1.28, 1.28, 0),
+            (100, 826, 578, 0, 0.3, 0.3, 0),
         ]))
         fxs.append(("fx", "bulb", "gBulb", [
             (0, 804, round(ry - sh * 0.9, 1), 0, 0.2, 0.2, 0),
             (57.8, 804, round(ry - sh * 0.9, 1), 0, 0.2, 0.2, 0),
-            (60, 804, round(ry - sh * 0.98, 1), 0, 1.15, 1.15, 1),
-            (69, 804, round(ry - sh * 0.98, 1), 6, 1.0, 1.0, 0.96),
+            (61, 804, round(ry - sh * 1.04, 1), 0, 1.2, 1.2, 1),
+            (69, 804, round(ry - sh * 0.99, 1), 6, 1.02, 1.02, 0.96),
             (71, 804, round(ry - sh * 0.9, 1), 0, 0.2, 0.2, 0),
             (100, 804, round(ry - sh * 0.9, 1), 0, 0.2, 0.2, 0),
         ]))
 
     else:
         gimi = [
-            (0, 772, ry, 0, 1, 1, "gimi_magnify", 1),
-            (18, 772, ry - 3, 0, 1, 1, "gimi_magnify", 1),
-            (18.2, 772, ry, 0, 1, 1, "gimi_cheer", 1),
-            (42, 772, ry - 6, 0, 1, 1, "gimi_cheer", 1),
-            (42.2, 772, ry, 0, 1, 1, "gimi_juggle", 1),
-            (68, 772, ry - 4, 0, 1, 1, "gimi_juggle", 1),
+            (0, 768, ry, 0, 1, 1, "gimi_magnify", 1),
+            (9, 756, ry - 5, -2, 1, 1, "gimi_magnify", 1),
+            (18, 766, ry - 2, 0, 1, 1, "gimi_magnify", 1),
+            (18.2, 768, ry, 0, 1, 1, "gimi_cheer", 1),
+            (25, 766, ry - 18, -2, 1, 1, "gimi_cheer", 1),
+            (31, 768, ry - 4, 0, 1, 1, "gimi_cheer", 1),
+            (37, 770, ry - 14, 2, 1, 1, "gimi_cheer", 1),
+            (42, 766, ry - 2, 0, 1, 1, "gimi_cheer", 1),
+            (42.2, 764, ry - 4, 0, 1, 1, "gimi_juggle", 1),
+            (55, 756, ry - 10, -1.5, 1, 1, "gimi_juggle", 1),
+            (68, 768, ry - 3, 0, 1, 1, "gimi_juggle", 1),
             (68.2, 772, ry, 0, 1, 1, "gimi_boba", 1),
-            (84, 772, ry - 3, 0, 1, 1, "gimi_boba", 1),
-            (84.2, 772, ry, 0, 1, 1, "gimi_wave", 1),
+            (76, 772, ry - 5, 1, 1, 1, "gimi_boba", 1),
+            (84, 770, ry, 0, 1, 1, "gimi_boba", 1),
+            (84.2, 768, ry, 0, 1, 1, "gimi_wave", 1),
+            (92, 762, ry - 6, -1.5, 1, 1, "gimi_wave", 1),
             (100, 772, ry, 0, 1, 1, "gimi_wave", 1),
         ]
         ch_a = [
@@ -506,14 +550,14 @@ def _gimi_spec(mode, sz_cfg):
         fxs.append(("fx", "cnf", "gConfetti", [
             (0, 772, 586, 0, 0.3, 0.3, 0),
             (18, 772, 586, 0, 0.3, 0.3, 0),
-            (24, 772, 566, 8, 1.25, 1.25, 1),
-            (40, 772, 616, 26, 1.38, 1.38, 0),
+            (24, 772, 562, 8, 1.28, 1.28, 1),
+            (40, 772, 616, 26, 1.4, 1.4, 0),
             (100, 772, 616, 26, 0.3, 0.3, 0),
         ]))
         fxs.append(("fx", "chk", "gCheckRing", [
             (0, 718, 622, 0, 0.2, 0.2, 0),
             (49, 718, 622, 0, 0.2, 0.2, 0),
-            (54, 718, 622, 0, 1.2, 1.2, 1),
+            (54, 718, 620, 0, 1.24, 1.24, 1),
             (66, 718, 616, 0, 0.3, 0.3, 0),
             (100, 718, 616, 0, 0.2, 0.2, 0),
         ]))
@@ -529,7 +573,7 @@ def build_gimi_scene(mode, sz_cfg, gimi_meta, gimi_b64):
     if ribbon is not None:
         d_path, rframes = ribbon
         stops = "".join(f"{_fn(p)}%{{stroke-dashoffset:{_fn(off)};opacity:{_fn(op)}}}" for p, off, op in rframes)
-        css_parts.append(f".g-rib{{animation:gk-rib var(--gcycle,26s) linear infinite}}@keyframes gk-rib{{{stops}}}")
+        css_parts.append(f".g-rib{{animation:gk-rib var(--gcycle,16s) linear infinite}}@keyframes gk-rib{{{stops}}}")
         svg_parts.append(
             f'<path class="g-rib" d="{d_path}" fill="none" stroke="url(#gRibGrad)" stroke-width="5.2" stroke-linecap="round" '
             'stroke-dasharray="920" stroke-dashoffset="920" opacity="0"/>'
@@ -570,7 +614,7 @@ def build_gimi_scene(mode, sz_cfg, gimi_meta, gimi_b64):
     return "".join(css_parts), "".join(svg_parts), q_x, q_y
 
 
-def render_gimi_snapshot_svg(mode, t_frac, sz_cfg, gimi_meta, gimi_b64):
+def render_gimi_snapshot_svg(mode, t_frac, sz_cfg, gimi_meta, gimi_b64, img_mime="image/webp"):
     pct = (t_frac % 1.0) * 100.0
     actors, fxs, ribbon, _, _ = _gimi_spec(mode, sz_cfg)
     parts = []
@@ -593,7 +637,7 @@ def render_gimi_snapshot_svg(mode, t_frac, sz_cfg, gimi_meta, gimi_b64):
         if op <= 0.02:
             continue
         dw, dh = _fit(gimi_meta[pk], mw, mh)
-        href = f"data:image/webp;base64,{gimi_b64[pk]}"
+        href = f"data:{img_mime};base64,{gimi_b64[pk]}"
         aura = f'<ellipse cx="0" cy="{round(-mh * 0.48, 1)}" rx="{round(mw * 0.58, 1)}" ry="{round(mh * 0.5, 1)}" fill="url(#{aura_id})"/>' if aura_id else ""
         parts.append(
             f'<g opacity="{_fn(op)}" transform="translate({_fn(x)},{_fn(y)}) rotate({_fn(r)}) scale({_fn(sx)},{_fn(sy)})">'

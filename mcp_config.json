@@ -8,30 +8,6 @@
         "--data_dir=${PLUGIN_DATA}"
       ]
     },
-    "pantheon": {
-      "command": "python3",
-      "args": [
-        "${PLUGIN_ROOT}/bin/pantheon_server.py",
-        "--plugin_root=${PLUGIN_ROOT}",
-        "--data_dir=${PLUGIN_DATA}"
-      ]
-    },
-    "living": {
-      "command": "python3",
-      "args": [
-        "${PLUGIN_ROOT}/bin/living_server.py",
-        "--plugin_root=${PLUGIN_ROOT}",
-        "--data_dir=${PLUGIN_DATA}"
-      ]
-    },
-    "spotlight": {
-      "command": "python3",
-      "args": [
-        "${PLUGIN_ROOT}/bin/spotlight_server.py",
-        "--plugin_root=${PLUGIN_ROOT}",
-        "--data_dir=${PLUGIN_DATA}"
-      ]
-    },
     "assistant": {
       "command": "python3",
       "args": [

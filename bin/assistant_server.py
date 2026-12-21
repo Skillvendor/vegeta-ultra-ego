@@ -51,7 +51,18 @@ GIMI_KEYS = (
     "gimi_boba", "gimi_glasses", "gimi_cheer", "gimi_wave",
     "gimi_stretch", "gimi_magnify", "gimi_juggle", "gimi_nap",
 )
-GIMI_VALID_MODES = ("auto", "coder_life", "roam_tour", "chibi_squad", "ribbon_referee", "night_cozy", "duo")
+GIMI_VALID_MODES = (
+    "auto",
+    "coder_life",
+    "roam_tour",
+    "chibi_squad",
+    "boba_juggle",
+    "ribbon_referee",
+    "ribbon_patrol",
+    "night_cozy",
+    "ship_party",
+    "duo",
+)
 GIMI_LEGACY_MAP = {
     "holo_coder": "coder_life",
     "roamer": "roam_tour",
@@ -589,7 +600,7 @@ class AssistantDeckServer:
     def _atomic_write_theme_json(self, home_src, chat_src, chatcol_src):
         theme_obj = {
             "id": "pantheon-assistant",
-            "label": "The Pantheon — Coding Assistant (Gemi & Anti)",
+            "label": "The Pantheon — Coding Assistant (Solo Gimi)",
             "mode": "dark",
             "seeds": {
                 "homeGlow": "#38bdf826",
@@ -877,7 +888,7 @@ class AssistantDeckServer:
         gimi_mode = GIMI_LEGACY_MAP.get(gimi_mode, gimi_mode)
         if gimi_mode in ("coder_life", "roam_tour", "chibi_squad", "boba_juggle", "ribbon_referee", "ribbon_patrol", "night_cozy", "ship_party", "duo"):
             return gimi_mode
-        return GIMI_AUTO_MAP.get(aid, "holo_coder")
+        return GIMI_AUTO_MAP.get(aid, "coder_life")
 
     def build_chatcol_svg(self, aid, size="small", layout="split", quotes=True, clarity="balanced", gimi_mode="auto"):
         eff_mode = self._resolve_gimi_mode(aid, gimi_mode)
@@ -894,7 +905,7 @@ class AssistantDeckServer:
                 '<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">'
                 f"<defs>{GIMI_DEFS}</defs><style>{TWINS_CSS}{g_css}</style>"
                 '<svg x="0" y="0" width="100%" height="100%" viewBox="0 0 864 800" preserveAspectRatio="xMidYMax meet">'
-                f'<g opacity="{cl["twins"]}" style="--gcycle:26.0s">{g_body}{q_svg}</g>'
+                f'<g opacity="{cl["twins"]}" style="--gcycle:16.0s">{g_body}{q_svg}</g>'
                 "</svg></svg>"
             )
 
@@ -1174,7 +1185,7 @@ class AssistantDeckServer:
                 "result": {
                     "protocolVersion": params.get("protocolVersion") or DEFAULT_PROTOCOL,
                     "capabilities": {"tools": {}, "resources": {}},
-                    "serverInfo": {"name": "pantheon-assistant", "version": "17.0.0"},
+                    "serverInfo": {"name": "pantheon-assistant", "version": "18.0.0"},
                 },
             }
 
@@ -1189,7 +1200,7 @@ class AssistantDeckServer:
                 {
                     "name": "open_assistant_deck",
                     "title": "Pantheon Assistant",
-                    "description": "Open the Pantheon Assistant panel: Anti on the left & Gemi on the right of the chat input while Vegeta, Illidan & Sanguinius fight multi-frame sakuga anime brawls in the far-left empty margin.",
+                    "description": "Open the Pantheon Assistant panel: Solo Gimi (17 poses across 8 lively 16s 5-act stories, optional +Anti toggle) around the chat input while Vegeta, Illidan & Sanguinius fight synchronized causal anime brawls in the far-left empty margin.",
                     "inputSchema": {"type": "object", "properties": {}},
                     "_meta": {
                         "ui": {"resourceUri": APP_URI},
@@ -1237,7 +1248,7 @@ class AssistantDeckServer:
                         "properties": {
                             "filter": {"type": "string", "enum": ["all", "brawl", "breakup"]},
                             "fight": {"type": "string", "enum": ["chill", "lively", "chaos"]},
-                            "gimiMode": {"type": "string", "enum": ["auto", "coder_life", "roam_tour", "chibi_squad", "ribbon_referee", "night_cozy", "duo", "holo_coder", "roamer", "familiars", "conductor"]},
+                            "gimiMode": {"type": "string", "enum": ["auto", "coder_life", "roam_tour", "chibi_squad", "boba_juggle", "ribbon_referee", "ribbon_patrol", "night_cozy", "ship_party", "duo", "holo_coder", "roamer", "familiars", "conductor"]},
                             "twinsLayout": {"type": "string", "enum": ["split", "right", "left"]},
                             "clarity": {"type": "string", "enum": ["subtle", "balanced", "vivid"]},
                             "size": {"type": "string", "enum": ["micro", "tiny", "small", "medium"]},
