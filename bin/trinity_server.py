@@ -100,21 +100,40 @@ def trinity_split_fx(tid):
     lfx = '<g transform="translate(-34,-170)"><g class="fx-fall"><use href="#fe"/></g></g>'
     rfx = '<g transform="translate(36,-172)"><g class="fx-p2"><use href="#st" fill="#7dd3fc" transform="scale(.52)"/></g></g>'
     if tid == "t01":
-        rfx = '<g transform="translate(32,-160)"><g class="fx-zap"><use href="#st" fill="#d8b4fe" transform="scale(.68)"/></g></g>'
+        lfx = (
+            '<g transform="translate(-34,-170)"><g class="fx-fall"><use href="#fe"/></g></g>'
+            '<g transform="translate(28,-148)"><g class="fx-zap"><use href="#st" fill="#d8b4fe" transform="scale(.52)"/></g></g>'
+        )
+    elif tid == "t03":
+        lfx = '<g transform="translate(24,-96)"><g class="fx-rise"><path d="M0 0C-4-8 4-14 0-22" fill="none" stroke="#f8fafc" stroke-width="2" stroke-linecap="round" opacity=".65"/></g></g>'
+        rfx = '<g transform="translate(36,-172)"><g class="fx-p2"><use href="#st" fill="#bae6fd" transform="scale(.52)"/></g></g>'
     elif tid == "t04":
-        rfx = '<g transform="translate(0,-102)"><g class="fx-rise"><path d="M0 0C-4-8 4-14 0-22" fill="none" stroke="#f8fafc" stroke-width="2" stroke-linecap="round" opacity=".65"/></g></g>'
+        lfx = (
+            '<g transform="translate(-28,-168)"><g class="fx-zap"><use href="#st" fill="#fb923c" transform="scale(.68)"/></g></g>'
+            '<g transform="translate(30,-138)"><g class="fx-p"><use href="#st" fill="#d8b4fe" transform="scale(.58)"/></g></g>'
+        )
+        rfx = '<g transform="translate(34,-152)"><g class="fx-ring"><circle r="18" fill="none" stroke="#7dd3fc" stroke-width="1.8"/></g></g>'
     elif tid == "t05":
         lfx = '<g transform="translate(-44,-146)"><g class="fx-fall"><use href="#fe"/></g></g>'
         rfx = '<g transform="translate(38,-182)"><g class="fx-p"><use href="#st" fill="#bae6fd" transform="scale(.55)"/></g></g>'
     elif tid == "t06":
-        lfx = '<g transform="translate(-26,-162)"><g class="fx-zap"><use href="#st" fill="#c084fc" transform="scale(.6)"/></g></g>'
+        lfx = '<g transform="translate(-34,-170)"><g class="fx-fall"><use href="#fe"/></g></g>'
         rfx = '<g transform="translate(42,-166)"><g class="fx-rise"><use href="#st" fill="#fde68a" transform="scale(.52)"/></g></g>'
     elif tid == "t07":
-        lfx = '<g transform="translate(-38,-156)"><g class="fx-rise"><use href="#fe"/></g></g>'
+        lfx = '<g transform="translate(28,-148)"><g class="fx-rise"><use href="#st" fill="#c084fc" transform="scale(.52)"/></g></g>'
         rfx = '<g transform="translate(46,-176)"><g class="fx-rise2"><text font-family="sans-serif" font-weight="700" font-size="14" fill="#d8b4fe">z</text></g></g>'
     elif tid == "t08":
         lfx = '<g transform="translate(-32,-192)"><g class="fx-fall"><use href="#st" fill="#fde047" transform="scale(.6)"/></g></g>'
         rfx = '<g transform="translate(34,-192)"><g class="fx-fall2"><use href="#st" fill="#7dd3fc" transform="scale(.6)"/></g></g>'
+    elif tid == "t09":
+        lfx = (
+            '<g transform="translate(-32,-164)"><g class="fx-zap"><use href="#st" fill="#fb923c" transform="scale(.68)"/></g></g>'
+            '<g transform="translate(26,-116)"><g class="fx-zap"><use href="#st" fill="#d8b4fe" transform="scale(.58)"/></g></g>'
+        )
+        rfx = '<g transform="translate(34,-158)"><g class="fx-ring"><circle r="18" fill="none" stroke="#7dd3fc" stroke-width="1.8"/></g></g>'
+    elif tid == "t10":
+        lfx = '<g transform="translate(-34,-170)"><g class="fx-fall"><use href="#fe"/></g></g>'
+        rfx = '<g transform="translate(36,-184)"><g class="fx-fall2"><use href="#st" fill="#fde047" transform="scale(.6)"/></g></g>'
     return lfx, rfx
 
 
@@ -528,7 +547,7 @@ class TrinityDeckServer:
                     },
                     "serverInfo": {
                         "name": "trinity-scenes",
-                        "version": "8.0.0",
+                        "version": "8.1.0",
                     },
                 },
             }

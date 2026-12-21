@@ -2,88 +2,88 @@
   {
     "id": "t01",
     "num": 1,
-    "title": "The Angel & The Prince",
+    "title": "The Four Guardians",
     "category": "cozy",
     "motion": "m-breath",
     "waistUp": false,
     "splitable": true,
-    "y2": 498,
+    "y2": 481,
     "fullSize": [
       320,
       320
     ],
     "leftSize": [
-      168,
+      162,
       260
     ],
     "rightSize": [
-      98,
+      158,
       260
     ]
   },
   {
     "id": "t02",
     "num": 2,
-    "title": "Strategist & Cosmic Twins",
+    "title": "Architecture & Code Review",
     "category": "cozy",
     "motion": "m-float",
     "waistUp": false,
     "splitable": true,
-    "y2": 498,
+    "y2": 481,
     "fullSize": [
       320,
       320
     ],
     "leftSize": [
-      164,
+      190,
       260
     ],
     "rightSize": [
-      132,
+      144,
       260
     ]
   },
   {
     "id": "t03",
     "num": 3,
-    "title": "Chalice, Boba & Coffee",
+    "title": "Chalice, Ramen, Boba & Coffee",
     "category": "cozy",
     "motion": "m-cozy",
     "waistUp": false,
     "splitable": true,
-    "y2": 498,
+    "y2": 481,
     "fullSize": [
       320,
       320
     ],
     "leftSize": [
-      164,
+      196,
       260
     ],
     "rightSize": [
-      134,
+      128,
       260
     ]
   },
   {
     "id": "t04",
     "num": 4,
-    "title": "Chalice vs. Ramen",
-    "category": "cozy",
-    "motion": "m-cozy",
+    "title": "Battle Stance \u2014 Trinity Ready",
+    "category": "action",
+    "motion": "m-shake",
     "waistUp": false,
     "splitable": true,
-    "y2": 498,
+    "y2": 482,
     "fullSize": [
       320,
       320
     ],
     "leftSize": [
-      166,
+      176,
       260
     ],
     "rightSize": [
-      154,
+      166,
       260
     ]
   },
@@ -112,44 +112,44 @@
   {
     "id": "t06",
     "num": 6,
-    "title": "Mini-Agent Code Review",
+    "title": "Mini-Agent Code Helpers",
     "category": "cozy",
     "motion": "m-float",
     "waistUp": false,
     "splitable": true,
-    "y2": 480,
+    "y2": 482,
     "fullSize": [
       320,
       320
     ],
     "leftSize": [
-      94,
+      160,
       260
     ],
     "rightSize": [
-      172,
+      160,
       260
     ]
   },
   {
     "id": "t07",
     "num": 7,
-    "title": "Zero-G Nap & Angel Vigil",
+    "title": "Zero-G Nap & Peaceful Vigil",
     "category": "cozy",
     "motion": "m-hammock",
     "waistUp": false,
     "splitable": true,
-    "y2": 431,
+    "y2": 478,
     "fullSize": [
       320,
       320
     ],
     "leftSize": [
-      222,
+      208,
       260
     ],
     "rightSize": [
-      210,
+      216,
       260
     ]
   },
@@ -182,30 +182,42 @@
     "category": "action",
     "motion": "m-dash",
     "waistUp": false,
-    "splitable": false,
-    "y2": 485,
+    "splitable": true,
+    "y2": 488,
     "fullSize": [
       320,
       320
     ],
-    "leftSize": null,
-    "rightSize": null
+    "leftSize": [
+      190,
+      260
+    ],
+    "rightSize": [
+      166,
+      260
+    ]
   },
   {
     "id": "t10",
     "num": 10,
-    "title": "Blade Encarmine vs. Hakai",
-    "category": "action",
-    "motion": "m-shake",
+    "title": "Hype Squad \u2014 Ship It!",
+    "category": "cozy",
+    "motion": "m-bounce",
     "waistUp": false,
-    "splitable": false,
-    "y2": 475,
+    "splitable": true,
+    "y2": 486,
     "fullSize": [
       320,
       320
     ],
-    "leftSize": null,
-    "rightSize": null
+    "leftSize": [
+      178,
+      260
+    ],
+    "rightSize": [
+      150,
+      260
+    ]
   },
   {
     "id": "t11",
