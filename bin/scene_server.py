@@ -169,9 +169,10 @@ SIZE_PRESETS = {
 
 
 class SceneDeckServer:
-    def __init__(self, plugin_root, data_dir):
+    def __init__(self, plugin_root, data_dir, static_default=False):
         self.plugin_root = os.path.abspath(plugin_root)
         self.assets_dir = os.path.join(self.plugin_root, "assets")
+        self.live_dir = os.path.join(self.assets_dir, "live")
         self.scenes_dir = os.path.join(self.assets_dir, "scenes")
         self.thumbs_dir = os.path.join(self.scenes_dir, "thumbs")
         self.data_dir = os.path.abspath(data_dir)
@@ -192,7 +193,7 @@ class SceneDeckServer:
 
         os.makedirs(self.data_dir, exist_ok=True)
         self.state = self._load_state()
-        self.render_live_svgs()
+        self.render_live_svgs(static_default=static_default)
 
     def _default_state(self):
         return {
@@ -203,6 +204,7 @@ class SceneDeckServer:
             "size": "small",
             "intervalMinutes": 15,
             "lastShuffleTs": time.time(),
+            "rev": 0,
         }
 
     def _load_state(self):
@@ -233,6 +235,10 @@ class SceneDeckServer:
             st["intervalMinutes"] = 15
         if not isinstance(st.get("lastShuffleTs"), (int, float)):
             st["lastShuffleTs"] = time.time()
+        try:
+            st["rev"] = max(0, int(st.get("rev", 0)))
+        except Exception:
+            st["rev"] = 0
         return st
 
     def _save_state(self):
@@ -345,17 +351,75 @@ class SceneDeckServer:
             f'<g transform="scale(0.83)">{center_fx(sid)}</g></g></svg></svg>'
         )
 
-    def render_live_svgs(self):
+    def _atomic_write_theme_json(self, home_src, chatcol_src):
+        theme_obj = {
+            "id": "vegeta-ultra-ego",
+            "label": "Ultra Ego Vegeta",
+            "mode": "dark",
+            "seeds": {
+                "homeGlow": "#a855f72e",
+            },
+            "wallpapers": {
+                "home": {
+                    "src": home_src,
+                    "rendering": "auto",
+                    "opacity": 1,
+                },
+                "chat": {
+                    "src": "assets/chat-backdrop.svg",
+                    "rendering": "auto",
+                    "opacity": 1,
+                },
+                "chatColumn": {
+                    "src": chatcol_src,
+                    "rendering": "auto",
+                    "opacity": 0.68,
+                },
+            },
+        }
+        os.makedirs(os.path.dirname(self.theme_touch_path), exist_ok=True)
+        tmp = self.theme_touch_path + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as f:
+            json.dump(theme_obj, f, indent=2)
+            f.write("\n")
+        os.replace(tmp, self.theme_touch_path)
+
+    def _prune_live_svgs(self):
+        if not os.path.isdir(self.live_dir):
+            return
+        for prefix in ("chatcol-", "home-"):
+            entries = []
+            for name in os.listdir(self.live_dir):
+                if name.startswith(prefix) and name.endswith(".svg"):
+                    rev_str = name[len(prefix) : -4]
+                    if rev_str.isdigit():
+                        entries.append((int(rev_str), os.path.join(self.live_dir, name)))
+            entries.sort(key=lambda item: item[0], reverse=True)
+            for _, path in entries[2:]:
+                try:
+                    os.remove(path)
+                except Exception as exc:
+                    sys.stderr.write(f"Could not prune {path}: {exc}\n")
+
+    def render_live_svgs(self, static_default=False):
         with self.lock:
             chat_svg = self.build_chatcol_svg(self.state["chatScene"], self.state["layout"], self.state["size"])
             home_svg = self.build_home_svg(self.state["homeScene"])
-            self._atomic_write_svg("live-chatcol.svg", chat_svg)
-            self._atomic_write_svg("live-home.svg", home_svg)
-            try:
-                if os.path.exists(self.theme_touch_path):
-                    os.utime(self.theme_touch_path, None)
-            except Exception as exc:
-                sys.stderr.write(f"Could not touch theme json: {exc}\n")
+            if static_default:
+                self._atomic_write_svg("live-chatcol.svg", chat_svg)
+                self._atomic_write_svg("live-home.svg", home_svg)
+                self._atomic_write_theme_json("assets/live-home.svg", "assets/live-chatcol.svg")
+            else:
+                rev = max(0, int(self.state.get("rev", 0))) + 1
+                self.state["rev"] = rev
+                self._save_state()
+                os.makedirs(self.live_dir, exist_ok=True)
+                chat_rel = f"live/chatcol-{rev}.svg"
+                home_rel = f"live/home-{rev}.svg"
+                self._atomic_write_svg(chat_rel, chat_svg)
+                self._atomic_write_svg(home_rel, home_svg)
+                self._atomic_write_theme_json(f"assets/{home_rel}", f"assets/{chat_rel}")
+                self._prune_live_svgs()
 
     def state_payload(self):
         with self.lock:
@@ -482,7 +546,7 @@ class SceneDeckServer:
                     },
                     "serverInfo": {
                         "name": "vegeta-ultra-ego-scenes",
-                        "version": "7.0.1",
+                        "version": "7.0.2",
                     },
                 },
             }
@@ -666,7 +730,7 @@ def main():
     parser.add_argument("--render-once", action="store_true")
     args = parser.parse_args()
 
-    srv = SceneDeckServer(args.plugin_root, args.data_dir)
+    srv = SceneDeckServer(args.plugin_root, args.data_dir, static_default=args.render_once)
     if args.render_once:
         sys.stderr.write("Rendered live-chatcol.svg and live-home.svg\n")
         return
