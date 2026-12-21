@@ -9,6 +9,7 @@ import threading
 import time
 import xml.etree.ElementTree as ET
 from xml.sax.saxutils import escape as xml_escape
+from live25d_fx import LIVE25D_CSS, LIVE25D_DEFS, build_cross_spells_svg, build_live25d_scene_body
 
 APP_URI = "ui://spotlight-pantheon/deck.html"
 DEFAULT_PROTOCOL = "2024-11-05"
@@ -38,6 +39,7 @@ SPOTLIGHT_DEFS = (
     '<stop offset="100%" stop-color="#a855f7" stop-opacity="0"/></linearGradient>'
     '<g id="st"><path d="M0-9C1-2 2-1 9 0C2 1 1 2 0 9C-1 2-2 1-9 0C-2-1-1-2 0-9Z"/></g>'
     '<g id="fe"><path d="M0-10C3-6 4-1 1 8L0 11C-1 6-3 1-2-5C-1-8 0-10 0-10Z" fill="#fde68a" fill-opacity="0.72"/></g>'
+    + LIVE25D_DEFS +
     "</defs>"
 )
 
@@ -76,6 +78,7 @@ SPOTLIGHT_CSS = (
     ".m-float,.m-breath,.m-cozy,.m-shake,.m-dash,"
     ".fx-p,.fx-p2,.fx-rise,.fx-fall,.fx-ring,.fx-zap,"
     ".fx-tw,.fx-tw2,.fx-tw3,.q-l,.q-r,.q-c{animation:none}}"
+    + LIVE25D_CSS
 )
 
 SIZE_PRESETS = {
@@ -110,6 +113,10 @@ SPOTLIGHT_QUOTES = {
     "c06": (("ALL-OUT ATTACK!", "#c084fc"), ("Cut-in locked! Finish it!", "#7dd3fc")),
     "c07": (("The astral crest watches.", "#fbbf24"), ("Stars align for green builds.", "#7dd3fc")),
     "c08": (("Ultimate burst—purge bugs!", "#34d399"), ("Glitch shards erased!", "#a78bfa")),
+    "c09": (("2.5D rail guardians online.", "#fbbf24"), ("Twin figure-8 zero-G orbit!", "#7dd3fc")),
+    "c10": (("Cross blades! Show your skill!", "#34d399"), ("Sapphire counter—CLANG!", "#7dd3fc")),
+    "c11": (("Take this full-power Hakai!", "#c084fc"), ("Zero-G warp—right back at ya!", "#a78bfa")),
+    "c12": (("Pocket squad sparring time!", "#fbbf24"), ("Pew pew—tiny star waves!", "#7dd3fc")),
 }
 
 
@@ -178,6 +185,7 @@ class SpotlightDeckServer:
         self.live_dir = os.path.join(self.pack_assets, "live")
         self.scenes_dir = os.path.join(self.pack_assets, "scenes")
         self.thumbs_dir = os.path.join(self.scenes_dir, "thumbs")
+        self.sprites_dir = os.path.join(self.pack_assets, "sprites")
         self.data_dir = os.path.abspath(data_dir)
         self.state_path = os.path.join(self.data_dir, "spotlight_state.json")
         self.html_path = os.path.join(self.plugin_root, "app", "spotlight-deck.html")
@@ -187,6 +195,16 @@ class SpotlightDeckServer:
         with open(os.path.join(self.scenes_dir, "scenes.json"), "r", encoding="utf-8") as f:
             self.scenes = json.load(f)
         self.scenes_by_id = {s["id"]: s for s in self.scenes}
+
+        self.sprites_meta = {}
+        self.sprites_b64 = {}
+        sp_meta_path = os.path.join(self.sprites_dir, "sprites.json")
+        if os.path.exists(sp_meta_path):
+            with open(sp_meta_path, "r", encoding="utf-8") as f:
+                self.sprites_meta = json.load(f)
+            for sname in self.sprites_meta:
+                with open(os.path.join(self.sprites_dir, f"{sname}.webp"), "rb") as f:
+                    self.sprites_b64[sname] = base64.b64encode(f.read()).decode("ascii")
 
         self.thumb_b64 = {}
         for s in self.scenes:
@@ -200,11 +218,12 @@ class SpotlightDeckServer:
 
     def _default_state(self):
         return {
-            "chatScene": "c01",
+            "chatScene": "c10",
             "homeScene": "c05",
             "filter": "all",
             "layout": "split",
             "size": "small",
+            "motion": "active",
             "quotes": True,
             "intervalMinutes": 15,
             "lastShuffleTs": time.time(),
@@ -222,15 +241,17 @@ class SpotlightDeckServer:
             except Exception as exc:
                 sys.stderr.write(f"Failed to load spotlight_state.json: {exc}\n")
         if st.get("chatScene") not in self.scenes_by_id:
-            st["chatScene"] = "c01"
+            st["chatScene"] = "c10"
         if st.get("homeScene") not in self.scenes_by_id:
             st["homeScene"] = "c05"
-        if st.get("filter") not in ("all", "spotlight", "cutins"):
+        if st.get("filter") not in ("all", "live25d", "spotlight", "cutins"):
             st["filter"] = "all"
         if st.get("layout") not in ("split", "center"):
             st["layout"] = "split"
         if st.get("size") not in SIZE_PRESETS:
             st["size"] = "small"
+        if st.get("motion") not in ("calm", "active", "clash"):
+            st["motion"] = "active"
         st["quotes"] = bool(st.get("quotes", True))
         try:
             st["intervalMinutes"] = int(st.get("intervalMinutes", 15))
@@ -254,10 +275,8 @@ class SpotlightDeckServer:
 
     def _pool(self):
         flt = self.state["filter"]
-        if flt == "spotlight":
-            return [s["id"] for s in self.scenes if s["category"] == "spotlight"]
-        if flt == "cutins":
-            return [s["id"] for s in self.scenes if s["category"] == "cutins"]
+        if flt in ("live25d", "spotlight", "cutins"):
+            return [s["id"] for s in self.scenes if s["category"] == flt]
         return [s["id"] for s in self.scenes]
 
     def _read_b64(self, filename):
@@ -326,14 +345,18 @@ class SpotlightDeckServer:
                 except Exception as exc:
                     sys.stderr.write(f"Could not prune {path}: {exc}\n")
 
-    def build_chatcol_svg(self, sid, layout, size="small", quotes=True):
+    def build_chatcol_svg(self, sid, layout, size="small", quotes=True, motion="active"):
         meta = self.scenes_by_id[sid]
         cfg = SIZE_PRESETS.get(size, SIZE_PRESETS["small"])
         base_cy = 684
         q_svg = ""
         qpair = SPOTLIGHT_QUOTES.get(sid)
 
-        if layout == "split" and meta["splitable"]:
+        if meta.get("mode") and self.sprites_b64 and layout == "split":
+            body = build_live25d_scene_body(
+                meta["mode"], size, motion, self.sprites_b64, self.sprites_meta, qpair, quotes, render_quote_pill
+            )
+        elif layout == "split" and meta["splitable"]:
             lb = self._read_b64(f"{sid}_L.webp")
             rb = self._read_b64(f"{sid}_R.webp")
             lw, lh = meta["leftSize"]
@@ -347,7 +370,9 @@ class SpotlightDeckServer:
             fxs = cfg["split_fx"]
             aura_cy = round(base_cy - max(dlh, drh) * 0.45, 1)
             lfx, rfx = spotlight_split_fx(sid)
-            m_class = meta["motion"]
+            m_class = "d25-l" if motion != "calm" else meta["motion"]
+            m_class_r = "d25-r" if motion != "calm" else f'{meta["motion"]} alt-delay'
+            spell_fx = build_cross_spells_svg(motion, intense=(sid in ("c01", "c03", "c06", "c08"))) if (motion == "clash" or (motion == "active" and sid in ("c01", "c03", "c05", "c06", "c08"))) else ""
             if quotes and qpair:
                 lq, rq = qpair
                 if lq:
@@ -361,9 +386,9 @@ class SpotlightDeckServer:
                 f'<g class="{m_class}"><image x="{round(-dlw/2,1)}" y="{round(-dlh,1)}" width="{dlw}" height="{dlh}" href="data:image/webp;base64,{lb}"/></g>'
                 f'<g transform="scale({fxs})">{lfx}</g></g>'
                 f'<g transform="translate({rx},{base_cy})">'
-                f'<g class="{m_class} alt-delay"><image x="{round(-drw/2,1)}" y="{round(-drh,1)}" width="{drw}" height="{drh}" href="data:image/webp;base64,{rb}"/></g>'
+                f'<g class="{m_class_r}"><image x="{round(-drw/2,1)}" y="{round(-drh,1)}" width="{drw}" height="{drh}" href="data:image/webp;base64,{rb}"/></g>'
                 f'<g transform="scale({fxs})">{rfx}</g></g>'
-                f"{q_svg}"
+                f"{spell_fx}{q_svg}"
             )
         else:
             cb = self._read_b64(f"{sid}.webp")
@@ -431,6 +456,7 @@ class SpotlightDeckServer:
                 self.state["layout"],
                 self.state["size"],
                 self.state["quotes"],
+                self.state["motion"],
             )
             home_svg = self.build_home_svg(self.state["homeScene"])
             if static_default:
@@ -468,6 +494,7 @@ class SpotlightDeckServer:
                 "filter": self.state["filter"],
                 "layout": self.state["layout"],
                 "size": self.state["size"],
+                "motion": self.state["motion"],
                 "quotes": self.state["quotes"],
                 "intervalMinutes": self.state["intervalMinutes"],
                 "lastShuffleTs": self.state["lastShuffleTs"],
@@ -508,9 +535,9 @@ class SpotlightDeckServer:
             self.render_live_svgs()
             return target
 
-    def set_config(self, filter_val=None, layout=None, size=None, quotes=None, interval_minutes=None):
+    def set_config(self, filter_val=None, layout=None, size=None, motion=None, quotes=None, interval_minutes=None):
         with self.lock:
-            if filter_val in ("all", "spotlight", "cutins"):
+            if filter_val in ("all", "live25d", "spotlight", "cutins"):
                 self.state["filter"] = filter_val
                 pool = self._pool()
                 if self.state["chatScene"] not in pool:
@@ -521,6 +548,8 @@ class SpotlightDeckServer:
                 self.state["layout"] = layout
             if size in SIZE_PRESETS:
                 self.state["size"] = size
+            if motion in ("calm", "active", "clash"):
+                self.state["motion"] = motion
             if quotes is not None:
                 self.state["quotes"] = bool(quotes)
             if interval_minutes is not None:
@@ -567,7 +596,7 @@ class SpotlightDeckServer:
                 "result": {
                     "protocolVersion": params.get("protocolVersion") or DEFAULT_PROTOCOL,
                     "capabilities": {"tools": {}, "resources": {}},
-                    "serverInfo": {"name": "spotlight-pantheon", "version": "10.0.0"},
+                    "serverInfo": {"name": "spotlight-pantheon", "version": "11.0.0"},
                 },
             }
 
@@ -628,9 +657,10 @@ class SpotlightDeckServer:
                     "inputSchema": {
                         "type": "object",
                         "properties": {
-                            "filter": {"type": "string", "enum": ["all", "spotlight", "cutins"]},
+                            "filter": {"type": "string", "enum": ["all", "live25d", "spotlight", "cutins"]},
                             "layout": {"type": "string", "enum": ["split", "center"]},
                             "size": {"type": "string", "enum": ["micro", "tiny", "small", "medium"]},
+                            "motion": {"type": "string", "enum": ["calm", "active", "clash"]},
                             "quotes": {"type": "boolean"},
                             "intervalMinutes": {"type": "integer", "enum": [0, 5, 15, 30]},
                         },
@@ -678,6 +708,7 @@ class SpotlightDeckServer:
                     filter_val=targs.get("filter"),
                     layout=targs.get("layout"),
                     size=targs.get("size"),
+                    motion=targs.get("motion"),
                     quotes=targs.get("quotes"),
                     interval_minutes=targs.get("intervalMinutes"),
                 )
@@ -685,7 +716,7 @@ class SpotlightDeckServer:
                     "jsonrpc": "2.0",
                     "id": req_id,
                     "result": self._tool_result(
-                        f"Updated Spotlight config: filter={self.state['filter']}, layout={self.state['layout']}, size={self.state['size']}, quotes={self.state['quotes']}, timer={self.state['intervalMinutes']}m"
+                        f"Updated Spotlight config: filter={self.state['filter']}, layout={self.state['layout']}, size={self.state['size']}, motion={self.state['motion']}, quotes={self.state['quotes']}, timer={self.state['intervalMinutes']}m"
                     ),
                 }
             return {

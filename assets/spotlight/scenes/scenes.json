@@ -182,5 +182,101 @@
       154,
       260
     ]
+  },
+  {
+    "id": "c09",
+    "num": 9,
+    "title": "2.5D Parallax Rail Guardians",
+    "category": "live25d",
+    "motion": "m-float",
+    "mode": "rail25d",
+    "waistUp": false,
+    "tall": false,
+    "splitable": true,
+    "y2": 490,
+    "fullSize": [
+      320,
+      320
+    ],
+    "leftSize": [
+      180,
+      220
+    ],
+    "rightSize": [
+      180,
+      220
+    ]
+  },
+  {
+    "id": "c10",
+    "num": 10,
+    "title": "2.5D Blade Clash Showdown!",
+    "category": "live25d",
+    "motion": "m-shake",
+    "mode": "blade_clash",
+    "waistUp": false,
+    "tall": false,
+    "splitable": true,
+    "y2": 490,
+    "fullSize": [
+      320,
+      320
+    ],
+    "leftSize": [
+      180,
+      220
+    ],
+    "rightSize": [
+      180,
+      220
+    ]
+  },
+  {
+    "id": "c11",
+    "num": 11,
+    "title": "2.5D Hakai vs. Zero-G Duel!",
+    "category": "live25d",
+    "motion": "m-dash",
+    "mode": "hakai_duel",
+    "waistUp": false,
+    "tall": false,
+    "splitable": true,
+    "y2": 490,
+    "fullSize": [
+      320,
+      320
+    ],
+    "leftSize": [
+      180,
+      220
+    ],
+    "rightSize": [
+      180,
+      220
+    ]
+  },
+  {
+    "id": "c12",
+    "num": 12,
+    "title": "2.5D Nendoroid Toy-Box Clash!",
+    "category": "live25d",
+    "motion": "m-bounce",
+    "mode": "nendo_spar",
+    "waistUp": false,
+    "tall": false,
+    "splitable": true,
+    "y2": 490,
+    "fullSize": [
+      320,
+      320
+    ],
+    "leftSize": [
+      180,
+      220
+    ],
+    "rightSize": [
+      180,
+      220
+    ]
   }
 ]

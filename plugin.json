@@ -1,7 +1,7 @@
 {
   "name": "vegeta-ultra-ego",
   "displayName": "Ultra Ego Vegeta vs Gemini Neon",
-  "description": "Minimal dark themes with zero platforms, toggleable corner quotes, and Micro/Tiny/Small/Medium split companions: includes Vegeta & Gemini (20 scenes), The Pantheon (12 5-hero scenes), The Pantheon \u2014 Living World (A & B: Frame Perchers & Galaxy War-Room), and The Pantheon \u2014 Spotlight & Cut-Ins (C & D: Pocket Chibis & Anime Cut-In Portals).",
-  "version": "10.0.0",
+  "description": "Minimal dark themes with zero platforms, toggleable corner quotes, Micro/Tiny/Small/Medium sizing, and 2.5D moving companions: includes Vegeta & Gemini (20 scenes), The Pantheon (12 5-hero scenes), Pantheon Living (12 scenes w/ 2.5D Edge Patrol, Nendoroid Bug-Chase & Spell Volleys), and Pantheon Spotlight (12 scenes w/ 2.5D Blade Clashes, Hakai Duels, Pocket Chibis & Anime Cut-Ins).",
+  "version": "11.0.0",
   "logo": "assets/logo.svg"
 }
