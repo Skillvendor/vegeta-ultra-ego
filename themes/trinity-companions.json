@@ -7,7 +7,7 @@
   },
   "wallpapers": {
     "home": {
-      "src": "assets/trinity/live-home.svg",
+      "src": "assets/trinity/live/home-5.svg",
       "rendering": "auto",
       "opacity": 1
     },
@@ -17,7 +17,7 @@
       "opacity": 1
     },
     "chatColumn": {
-      "src": "assets/trinity/live-chatcol.svg",
+      "src": "assets/trinity/live/chatcol-5.svg",
       "rendering": "auto",
       "opacity": 0.68
     }

@@ -1,7 +1,7 @@
 {
   "name": "vegeta-ultra-ego",
   "displayName": "Ultra Ego Vegeta vs Gemini Neon",
-  "description": "Minimal dark themes with zero platforms and Left & Right split coding companions: includes all 20 original Ultra Ego Vegeta & Gemini scenes (Vegeta & Gemini panel) PLUS a separate 12-scene Trinity pack where ALL 4 heroes (Sanguinius, Ultra Ego Vegeta, Gimi & Anti) are always present over an animated gold/purple/sapphire dark backdrop (Trinity Scenes panel).",
-  "version": "8.1.0",
+  "description": "Minimal dark themes with zero platforms, toggleable corner quotes, and Micro/Tiny/Small/Medium Left & Right split coding companions: includes Vegeta & Gemini (20 scenes), The Trinity (12 4-hero scenes), AND The Pantheon (12 5-hero scenes adding Illidan Stormrage alongside Sanguinius, Ultra Ego Vegeta, Gimi & Anti).",
+  "version": "9.0.0",
   "logo": "assets/logo.svg"
 }

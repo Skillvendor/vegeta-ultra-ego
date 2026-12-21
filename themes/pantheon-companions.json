@@ -1,0 +1,25 @@
+{
+  "id": "pantheon-companions",
+  "label": "The Pantheon \u2014 Illidan, Sanguinius, Vegeta & Gimi",
+  "mode": "dark",
+  "seeds": {
+    "homeGlow": "#10b98126"
+  },
+  "wallpapers": {
+    "home": {
+      "src": "assets/pantheon/live/home-1.svg",
+      "rendering": "auto",
+      "opacity": 1
+    },
+    "chat": {
+      "src": "assets/pantheon/chat-backdrop.svg",
+      "rendering": "auto",
+      "opacity": 1
+    },
+    "chatColumn": {
+      "src": "assets/pantheon/live/chatcol-1.svg",
+      "rendering": "auto",
+      "opacity": 0.68
+    }
+  }
+}

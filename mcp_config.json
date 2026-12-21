@@ -15,6 +15,14 @@
         "--plugin_root=${PLUGIN_ROOT}",
         "--data_dir=${PLUGIN_DATA}"
       ]
+    },
+    "pantheon": {
+      "command": "python3",
+      "args": [
+        "${PLUGIN_ROOT}/bin/pantheon_server.py",
+        "--plugin_root=${PLUGIN_ROOT}",
+        "--data_dir=${PLUGIN_DATA}"
+      ]
     }
   }
 }

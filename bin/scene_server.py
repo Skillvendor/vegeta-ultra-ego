@@ -8,6 +8,7 @@ import sys
 import threading
 import time
 import xml.etree.ElementTree as ET
+from xml.sax.saxutils import escape as xml_escape
 
 APP_URI = "ui://vegeta-scenes/deck.html"
 PROTOCOL_VERSION = "2024-11-05"
@@ -67,6 +68,9 @@ SHARED_CSS = (
     ".fx-tw{animation:fxTw 3.4s ease-in-out infinite}"
     ".fx-tw2{animation:fxTw 4.1s ease-in-out 1.2s infinite}"
     ".fx-tw3{animation:fxTw 2.9s ease-in-out 2s infinite}"
+    ".q-l{animation:qFloat 5.2s ease-in-out infinite}"
+    ".q-r{animation:qFloat 5.2s ease-in-out -2.6s infinite}"
+    ".q-c{animation:qFloat 5.2s ease-in-out infinite}"
     "@keyframes mFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}"
     "@keyframes mBreath{0%,100%{transform:scaleY(1) translateY(0)}50%{transform:scaleY(1.018) translateY(-2px)}}"
     "@keyframes mCozy{0%,100%{transform:rotate(-.8deg) translateY(0)}50%{transform:rotate(.8deg) translateY(-3px)}}"
@@ -85,10 +89,11 @@ SHARED_CSS = (
     "@keyframes fxZap{0%,45%,100%{opacity:.2}50%,85%{opacity:1}}"
     "@keyframes fxDiag{0%{opacity:0;transform:translate(16px,-16px)}20%{opacity:.95}100%{opacity:0;transform:translate(-34px,34px)}}"
     "@keyframes fxTw{0%,100%{opacity:.18}50%{opacity:.78}}"
+    "@keyframes qFloat{0%,100%{opacity:.8;transform:translateY(0)}50%{opacity:.97;transform:translateY(-2.5px)}}"
     "@media(prefers-reduced-motion:reduce){"
     ".m-float,.m-breath,.m-cozy,.m-bounce,.m-pop,.m-hammock,.m-hop,.m-dash,.m-shake,.m-glide,"
     ".fx-p,.fx-p2,.fx-rise,.fx-rise2,.fx-fall,.fx-fall2,.fx-spin,.fx-ring,.fx-ring2,.fx-zap,"
-    ".fx-diag,.fx-diag2,.fx-tw,.fx-tw2,.fx-tw3{animation:none}}"
+    ".fx-diag,.fx-diag2,.fx-tw,.fx-tw2,.fx-tw3,.q-l,.q-r,.q-c{animation:none}}"
 )
 
 
@@ -150,22 +155,67 @@ def split_fx(sid):
 
 
 SIZE_PRESETS = {
+    "micro": {
+        "split_w": 54.0, "split_h": 60.0, "lx": 48, "rx": 816,
+        "split_fx": 0.32, "aura_rx": 46, "aura_ry": 36,
+        "center_box": 96.0, "center_fx": 0.38,
+    },
     "tiny": {
-        "split_w": 84.0, "split_h": 94.0, "lx": 64, "rx": 800,
-        "split_fx": 0.45, "aura_rx": 68, "aura_ry": 54,
-        "center_box": 132.0, "center_fx": 0.50,
+        "split_w": 68.0, "split_h": 74.0, "lx": 56, "rx": 808,
+        "split_fx": 0.38, "aura_rx": 56, "aura_ry": 44,
+        "center_box": 114.0, "center_fx": 0.44,
     },
     "small": {
-        "split_w": 110.0, "split_h": 122.0, "lx": 82, "rx": 782,
-        "split_fx": 0.58, "aura_rx": 88, "aura_ry": 68,
-        "center_box": 164.0, "center_fx": 0.62,
+        "split_w": 86.0, "split_h": 94.0, "lx": 68, "rx": 796,
+        "split_fx": 0.48, "aura_rx": 70, "aura_ry": 54,
+        "center_box": 136.0, "center_fx": 0.52,
     },
     "medium": {
-        "split_w": 144.0, "split_h": 158.0, "lx": 106, "rx": 758,
-        "split_fx": 0.75, "aura_rx": 112, "aura_ry": 86,
-        "center_box": 200.0, "center_fx": 0.76,
+        "split_w": 114.0, "split_h": 124.0, "lx": 86, "rx": 778,
+        "split_fx": 0.60, "aura_rx": 90, "aura_ry": 68,
+        "center_box": 168.0, "center_fx": 0.64,
     },
 }
+
+SCENE_QUOTES = {
+    "s11": (("Standing by to assist!", "#7dd3fc"), ("Tch... don't slow me down.", "#c084fc")),
+    "s12": (("Watching every keystroke!", "#7dd3fc"), ("Make this code worthy.", "#c084fc")),
+    "s13": (("Boba break approved!", "#7dd3fc"), ("Ramen fuels Ultra Ego.", "#c084fc")),
+    "s14": (("Squashing bugs cleanly!", "#7dd3fc"), ("I'll Hakai the whole stack!", "#c084fc")),
+    "s15": (("Teamwork makes it ship!", "#7dd3fc"), ("Hmph... not bad.", "#c084fc")),
+    "s16": (("Zzz... recharging tokens...", "#7dd3fc"), ("Resting is for mortals... Zzz.", "#c084fc")),
+    "s17": (("Careful with that edge case!", "#7dd3fc"), ("Quiet! I see the bug!", "#c084fc")),
+    "s18": (("Tests green! Ship it!", "#7dd3fc"), ("Expected nothing less!", "#c084fc")),
+    "s19": (("Diff looks clean!", "#7dd3fc"), ("Refactor that immediately.", "#c084fc")),
+    "s20": (("Cozy coding vibes!", "#7dd3fc"), ("Keep moving forward.", "#c084fc")),
+}
+
+
+def render_quote_pill(text, accent, anchor_x, top_y, side):
+    safe = xml_escape(text)
+    pw = max(96, min(214, int(len(text) * 5.05) + 22))
+    ph = 20
+    if side == "left":
+        px = 12.0
+        cls = "q-l"
+    elif side == "right":
+        px = round(852.0 - pw, 1)
+        cls = "q-r"
+    else:
+        px = round(432.0 - pw / 2.0, 1)
+        cls = "q-c"
+    py = round(top_y - ph - 9, 1)
+    tx = round(max(px + 14.0, min(px + pw - 14.0, float(anchor_x))), 1)
+    cx = round(px + pw / 2.0, 1)
+    ty = round(py + 13.2, 1)
+    pts = f"{tx - 4},{py + ph - 0.5} {tx + 4},{py + ph - 0.5} {tx},{py + ph + 4.5}"
+    return (
+        f'<g class="{cls}">'
+        f'<polygon points="{pts}" fill="#0c0e15" fill-opacity="0.88" stroke="{accent}" stroke-opacity="0.62" stroke-width="0.8"/>'
+        f'<rect x="{px}" y="{py}" width="{pw}" height="{ph}" rx="10" fill="#0c0e15" fill-opacity="0.88" stroke="{accent}" stroke-opacity="0.65" stroke-width="0.9"/>'
+        f'<text x="{cx}" y="{ty}" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif" font-size="8.5" font-weight="600" fill="#f4f4f5">{safe}</text>'
+        "</g>"
+    )
 
 
 class SceneDeckServer:
@@ -202,6 +252,7 @@ class SceneDeckServer:
             "filter": "all",
             "layout": "split",
             "size": "small",
+            "quotes": False,
             "intervalMinutes": 15,
             "lastShuffleTs": time.time(),
             "rev": 0,
@@ -227,6 +278,7 @@ class SceneDeckServer:
             st["layout"] = "split"
         if st.get("size") not in SIZE_PRESETS:
             st["size"] = "small"
+        st["quotes"] = bool(st.get("quotes", False))
         try:
             st["intervalMinutes"] = int(st.get("intervalMinutes", 15))
         except Exception:
@@ -270,10 +322,12 @@ class SceneDeckServer:
             f.write(data)
         os.replace(tmp, target)
 
-    def build_chatcol_svg(self, sid, layout, size="small"):
+    def build_chatcol_svg(self, sid, layout, size="small", quotes=False):
         meta = self.scenes_by_id[sid]
         cfg = SIZE_PRESETS.get(size, SIZE_PRESETS["small"])
         base_cy = 688 if meta["waistUp"] else 682
+        q_svg = ""
+        qpair = SCENE_QUOTES.get(sid, (("Ultra Ego unleashed!", "#c084fc"), ("Zero-G precision!", "#7dd3fc")))
         if layout == "split" and meta["splitable"]:
             lb = self._read_b64(f"{sid}_L.webp")
             rb = self._read_b64(f"{sid}_R.webp")
@@ -289,6 +343,12 @@ class SceneDeckServer:
             arx, ary = cfg["aura_rx"], cfg["aura_ry"]
             fxs = cfg["split_fx"]
             aura_cy = round(base_cy - max(dlh, drh) * 0.45, 1)
+            if quotes and qpair:
+                lq, rq = qpair
+                if lq:
+                    q_svg += render_quote_pill(lq[0], lq[1], lx, base_cy - dlh, "left")
+                if rq:
+                    q_svg += render_quote_pill(rq[0], rq[1], rx, base_cy - drh, "right")
             body = (
                 f'<ellipse cx="{lx}" cy="{aura_cy}" rx="{arx}" ry="{ary}" fill="url(#auraP)"/>'
                 f'<ellipse cx="{rx}" cy="{aura_cy}" rx="{arx}" ry="{ary}" fill="url(#auraB)"/>'
@@ -298,6 +358,7 @@ class SceneDeckServer:
                 f'<g transform="translate({rx},{base_cy})">'
                 f'<g class="{m_class} alt-delay"><image x="{round(-drw/2,1)}" y="{round(-drh,1)}" width="{drw}" height="{drh}" href="data:image/webp;base64,{rb}"/></g>'
                 f'<g transform="scale({fxs})">{rfx}</g></g>'
+                f"{q_svg}"
             )
         else:
             cb = self._read_b64(f"{sid}.webp")
@@ -309,12 +370,15 @@ class SceneDeckServer:
             aura_rx = round(cbox * 0.85, 1)
             aura_ry = round(cbox * 0.48, 1)
             aura_cy = round(base_cy - cbox * 0.42, 1)
+            if quotes and qpair and qpair[0]:
+                q_svg = render_quote_pill(qpair[0][0], qpair[0][1], 432, base_cy - cbox * 0.88, "center")
             body = (
                 f'<ellipse cx="432" cy="{aura_cy}" rx="{aura_rx}" ry="{aura_ry}" fill="url(#auraP)"/>'
                 f'<ellipse cx="432" cy="{aura_cy}" rx="{aura_rx}" ry="{aura_ry}" fill="url(#auraB)"/>'
                 f'<g transform="translate(432,{scene_cy})">'
                 f'<g class="{meta["motion"]}"><image x="{-half}" y="{-cbox}" width="{cbox}" height="{cbox}" preserveAspectRatio="xMidYMax meet" href="data:image/webp;base64,{cb}"/></g>'
                 f'<g transform="scale({fxs})">{center_fx(sid)}</g></g>'
+                f"{q_svg}"
             )
 
         return (
@@ -403,7 +467,7 @@ class SceneDeckServer:
 
     def render_live_svgs(self, static_default=False):
         with self.lock:
-            chat_svg = self.build_chatcol_svg(self.state["chatScene"], self.state["layout"], self.state["size"])
+            chat_svg = self.build_chatcol_svg(self.state["chatScene"], self.state["layout"], self.state["size"], self.state["quotes"])
             home_svg = self.build_home_svg(self.state["homeScene"])
             if static_default:
                 self._atomic_write_svg("live-chatcol.svg", chat_svg)
@@ -441,6 +505,7 @@ class SceneDeckServer:
                 "filter": self.state["filter"],
                 "layout": self.state["layout"],
                 "size": self.state["size"],
+                "quotes": self.state["quotes"],
                 "intervalMinutes": self.state["intervalMinutes"],
                 "lastShuffleTs": self.state["lastShuffleTs"],
                 "serverNowTs": time.time(),
@@ -483,7 +548,7 @@ class SceneDeckServer:
             self.render_live_svgs()
             return target
 
-    def set_config(self, filter_val=None, layout=None, size=None, interval_minutes=None):
+    def set_config(self, filter_val=None, layout=None, size=None, quotes=None, interval_minutes=None):
         with self.lock:
             if filter_val in ("all", "companions", "combat"):
                 self.state["filter"] = filter_val
@@ -496,6 +561,8 @@ class SceneDeckServer:
                 self.state["layout"] = layout
             if size in SIZE_PRESETS:
                 self.state["size"] = size
+            if quotes is not None:
+                self.state["quotes"] = bool(quotes)
             if interval_minutes is not None:
                 try:
                     iv = int(interval_minutes)
@@ -546,7 +613,7 @@ class SceneDeckServer:
                     },
                     "serverInfo": {
                         "name": "vegeta-ultra-ego-scenes",
-                        "version": "7.0.2",
+                        "version": "9.0.0",
                     },
                 },
             }
@@ -610,7 +677,8 @@ class SceneDeckServer:
                         "properties": {
                             "filter": {"type": "string", "enum": ["all", "companions", "combat"]},
                             "layout": {"type": "string", "enum": ["split", "center"]},
-                            "size": {"type": "string", "enum": ["tiny", "small", "medium"]},
+                            "size": {"type": "string", "enum": ["micro", "tiny", "small", "medium"]},
+                            "quotes": {"type": "boolean"},
                             "intervalMinutes": {"type": "integer", "enum": [0, 5, 15, 30]},
                         },
                     },
@@ -657,6 +725,7 @@ class SceneDeckServer:
                     filter_val=targs.get("filter"),
                     layout=targs.get("layout"),
                     size=targs.get("size"),
+                    quotes=targs.get("quotes"),
                     interval_minutes=targs.get("intervalMinutes"),
                 )
                 return {
