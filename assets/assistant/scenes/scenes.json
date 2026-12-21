@@ -1,0 +1,98 @@
+[
+  {
+    "id": "a01",
+    "num": 1,
+    "title": "Desk Focus & 3-Way Brawl",
+    "category": "brawl",
+    "fightMode": "brawl_3way",
+    "waistUp": true,
+    "twinsSize": [
+      280,
+      172
+    ]
+  },
+  {
+    "id": "a02",
+    "num": 2,
+    "title": "Input-Bar Notes & Aerial Duel",
+    "category": "brawl",
+    "fightMode": "aerial_duel",
+    "waistUp": false,
+    "twinsSize": [
+      280,
+      276
+    ]
+  },
+  {
+    "id": "a03",
+    "num": 3,
+    "title": "Ribbon Desk & Hakai vs. Glaives",
+    "category": "brawl",
+    "fightMode": "veg_vs_ill",
+    "waistUp": false,
+    "twinsSize": [
+      280,
+      250
+    ]
+  },
+  {
+    "id": "a04",
+    "num": 4,
+    "title": "Boba Break & Hakai Shockwave",
+    "category": "brawl",
+    "fightMode": "hakai_pillar",
+    "waistUp": false,
+    "twinsSize": [
+      272,
+      280
+    ]
+  },
+  {
+    "id": "a05",
+    "num": 5,
+    "title": "Shhh! Dev Is Coding! (Bubbles)",
+    "category": "breakup",
+    "fightMode": "bubble_timeout",
+    "waistUp": true,
+    "twinsSize": [
+      280,
+      152
+    ]
+  },
+  {
+    "id": "a06",
+    "num": 6,
+    "title": "Boys, Please! (Stop-Barrier)",
+    "category": "breakup",
+    "fightMode": "barrier_boink",
+    "waistUp": true,
+    "twinsSize": [
+      280,
+      178
+    ]
+  },
+  {
+    "id": "a07",
+    "num": 7,
+    "title": "Late-Night Focus & Sparring",
+    "category": "brawl",
+    "fightMode": "night_spar",
+    "waistUp": false,
+    "twinsSize": [
+      252,
+      280
+    ]
+  },
+  {
+    "id": "a08",
+    "num": 8,
+    "title": "Build Passed! Ceasefire Cheer",
+    "category": "breakup",
+    "fightMode": "ceasefire",
+    "waistUp": false,
+    "twinsSize": [
+      280,
+      272
+    ]
+  }
+]

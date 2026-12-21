@@ -1,0 +1,25 @@
+{
+  "id": "pantheon-assistant",
+  "label": "The Pantheon \u2014 Coding Assistant (Gemi & Anti)",
+  "mode": "dark",
+  "seeds": {
+    "homeGlow": "#38bdf826"
+  },
+  "wallpapers": {
+    "home": {
+      "src": "assets/assistant/live/home-1.svg",
+      "rendering": "auto",
+      "opacity": 1
+    },
+    "chat": {
+      "src": "assets/assistant/chat-backdrop.svg",
+      "rendering": "auto",
+      "opacity": 1
+    },
+    "chatColumn": {
+      "src": "assets/assistant/live/chatcol-1.svg",
+      "rendering": "auto",
+      "opacity": 0.72
+    }
+  }
+}
