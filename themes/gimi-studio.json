@@ -1,0 +1,20 @@
+{
+  "id": "gimi-studio",
+  "label": "Gimi Studio \u2014 Cosmic Companion",
+  "mode": "dark",
+  "seeds": {
+    "homeGlow": "#38bdf826"
+  },
+  "wallpapers": {
+    "home": {
+      "src": "assets/gimi_hub/home-bg.webp",
+      "rendering": "auto",
+      "opacity": 1
+    },
+    "chat": {
+      "src": "assets/gimi_hub/chat-bg.webp",
+      "rendering": "auto",
+      "opacity": 0.34
+    }
+  }
+}
