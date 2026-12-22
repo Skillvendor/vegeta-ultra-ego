@@ -113,14 +113,25 @@ ACYCLE_SECONDS = {
 }
 
 ASSIST_QUOTES = {
-    "a01": (("ATATATA! Out of my way!", "#c084fc"), ("Ignore them—your code looks great!", "#7dd3fc")),
+    "a01": (("3-way brawl! Out of my way!", "#c084fc"), ("Ignore them—your code looks great!", "#7dd3fc")),
     "a02": (("Beam struggle! Don't blink!", "#34d399"), ("Noted! Ready when you are.", "#7dd3fc")),
     "a03": (("Try slicing this Hakai barrage!", "#c084fc"), ("All checks green—nice work!", "#7dd3fc")),
     "a04": (("Solar dive incoming! Brace!", "#fbbf24"), ("Boba break? You earned it!", "#7dd3fc")),
     "a05": (("Hey! Let me out of this bubble!", "#c084fc"), ("Shhh! Dev is coding!", "#a78bfa")),
     "a06": (("A hex barrier?! BOING!", "#34d399"), ("Boys, please—we're shipping!", "#7dd3fc")),
     "a07": (("Afterimage blitz, Saiyan!", "#34d399"), ("Take your time—late-night focus.", "#7dd3fc")),
-    "a08": (("Sky-flares! Truce until next PR.", "#fbbf24"), ("Build passed! High five!", "#7dd3fc")),
+    "a08": (("Ceasefire! Sky-flares until next PR.", "#fbbf24"), ("Build passed! High five!", "#7dd3fc")),
+}
+
+GIMI_MODE_QUOTES = {
+    "coder_life": ("Holo-coding—Aha! Bug squashed!", "#7dd3fc"),
+    "roam_tour": ("Patrolling the prompt bar—shhh!", "#7dd3fc"),
+    "chibi_squad": ("Go chibis! Catch that bug!", "#7dd3fc"),
+    "boba_juggle": ("Boba break & star juggling!", "#7dd3fc"),
+    "ribbon_referee": ("Astral ribbon—timeout, boys!", "#7dd3fc"),
+    "ribbon_patrol": ("Hex shield up—patrolling!", "#7dd3fc"),
+    "night_cozy": ("Quick catnap... zZZ... Aha!", "#7dd3fc"),
+    "ship_party": ("Shipped! Party & confetti!", "#7dd3fc"),
 }
 
 CHAT_DEFS = (
@@ -897,9 +908,8 @@ class AssistantDeckServer:
             cl = CLARITY_PRESETS.get(clarity, CLARITY_PRESETS["balanced"])
             g_css, g_body, qx, qy = build_gimi_scene(eff_mode, cfg, self.gimi_meta, self.gimi_b64)
             q_svg = ""
-            qpair = ASSIST_QUOTES.get(aid)
-            if quotes and qpair and qpair[1]:
-                rq = qpair[1]
+            rq = GIMI_MODE_QUOTES.get(eff_mode)
+            if quotes and rq:
                 q_svg = render_quote_pill(rq[0], rq[1], qx, qy, min_x=8.0, max_x=856.0, cls="q-t")
             return (
                 '<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">'
@@ -1185,7 +1195,7 @@ class AssistantDeckServer:
                 "result": {
                     "protocolVersion": params.get("protocolVersion") or DEFAULT_PROTOCOL,
                     "capabilities": {"tools": {}, "resources": {}},
-                    "serverInfo": {"name": "pantheon-assistant", "version": "18.0.0"},
+                    "serverInfo": {"name": "pantheon-assistant", "version": "18.1.0"},
                 },
             }
 
