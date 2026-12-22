@@ -116,9 +116,9 @@ ANTI_FLIP_IDS = {"a01", "a02", "a03", "a04", "a07"}
 GEMI_FLIP_IDS = {"a02", "a04", "a07"}
 
 CLARITY_PRESETS = {
-    "subtle": {"twins": 0.72, "boys": 0.42},
-    "balanced": {"twins": 0.85, "boys": 0.54},
-    "vivid": {"twins": 0.98, "boys": 0.68},
+    "subtle": {"twins": 0.72, "boys": 0.48},
+    "balanced": {"twins": 0.85, "boys": 0.62},
+    "vivid": {"twins": 0.98, "boys": 0.78},
 }
 
 SIZE_PRESETS = {
@@ -691,7 +691,7 @@ class AssistantDeckServer:
             f.write("\n")
         os.replace(tmp, self.theme_path)
 
-    def _prune_live_svgs(self):
+    def _prune_live_svgs(self, keep_rev=None):
         if not os.path.isdir(self.live_dir):
             return
         for prefix in ("chat-", "chatcol-", "home-"):
@@ -700,9 +700,16 @@ class AssistantDeckServer:
                 if name.startswith(prefix) and name.endswith(".svg"):
                     rev_str = name[len(prefix) : -4]
                     if rev_str.isdigit():
-                        entries.append((int(rev_str), os.path.join(self.live_dir, name)))
-            entries.sort(key=lambda item: item[0], reverse=True)
-            for _, path in entries[2:]:
+                        path = os.path.join(self.live_dir, name)
+                        try:
+                            mt = os.path.getmtime(path)
+                        except OSError:
+                            continue
+                        entries.append((mt, int(rev_str), path))
+            entries.sort(key=lambda item: (item[0], item[1]), reverse=True)
+            for _, rnum, path in entries[2:]:
+                if keep_rev is not None and rnum == keep_rev:
+                    continue
                 try:
                     os.remove(path)
                 except Exception as exc:
@@ -930,8 +937,9 @@ class AssistantDeckServer:
         bg_layer = ""
         if bg_op is not None and self.chat_bg_b64:
             bg_layer = (
-                f'<image x="0" y="0" width="100%" height="100%" preserveAspectRatio="xMaxYMid slice" '
-                f'opacity="{bg_op}" href="data:image/webp;base64,{self.chat_bg_b64}"/>'
+                '<svg x="0" y="0" width="100%" height="100%" viewBox="0 0 1280 720" preserveAspectRatio="xMaxYMid slice">'
+                f'<image x="0" y="0" width="1280" height="720" opacity="{bg_op}" href="data:image/webp;base64,{self.chat_bg_b64}"/>'
+                "</svg>"
             )
 
         return (
@@ -1115,7 +1123,7 @@ class AssistantDeckServer:
                     "assets/assistant/live-chatcol.svg",
                 )
             else:
-                rev = max(0, int(self.state.get("rev", 0))) + 1
+                rev = max(max(0, int(self.state.get("rev", 0))) + 1, int(time.time() * 1000))
                 self.state["rev"] = rev
                 self._save_state()
                 os.makedirs(self.live_dir, exist_ok=True)
@@ -1131,7 +1139,7 @@ class AssistantDeckServer:
                     f"assets/assistant/{chat_rel}",
                     f"assets/assistant/{chatcol_rel}",
                 )
-                self._prune_live_svgs()
+                self._prune_live_svgs(keep_rev=rev)
 
     def stats_payload(self):
         snap = self.stats_engine.snapshot(self.state.get("selectedConvId", ""))
@@ -1338,7 +1346,7 @@ class AssistantDeckServer:
                 "result": {
                     "protocolVersion": params.get("protocolVersion") or DEFAULT_PROTOCOL,
                     "capabilities": {"tools": {}, "resources": {}},
-                    "serverInfo": {"name": "pantheon-assistant", "version": "20.0.0"},
+                    "serverInfo": {"name": "pantheon-assistant", "version": "20.1.0"},
                 },
             }
 
