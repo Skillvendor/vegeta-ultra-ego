@@ -7,7 +7,7 @@
   },
   "wallpapers": {
     "home": {
-      "src": "assets/assistant/live-home.svg",
+      "src": "assets/assistant/home-bg.webp",
       "rendering": "auto",
       "opacity": 1
     },

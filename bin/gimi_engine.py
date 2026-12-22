@@ -565,8 +565,32 @@ def _gimi_spec(mode, sz_cfg):
     return actors, fxs, ribbon, q_x, q_y
 
 
-def build_gimi_scene(mode, sz_cfg, gimi_meta, gimi_b64):
+def _mirror_spec(actors, fxs, ribbon, q_x):
+    m_actors = []
+    for pref, wps, mw, mh, aura_id in actors:
+        mwps = [
+            (p, round(864.0 - x, 1), y, round(-r, 2), round(-sx, 2), sy, pk, op)
+            for p, x, y, r, sx, sy, pk, op in wps
+        ]
+        m_actors.append((pref, mwps, mw, mh, aura_id))
+    m_fxs = []
+    for kind, pref, href, frames in fxs:
+        mframes = [
+            (p, round(864.0 - x, 1), y, round(-r, 2), sx, sy, op)
+            for p, x, y, r, sx, sy, op in frames
+        ]
+        m_fxs.append((kind, pref, href, mframes))
+    m_ribbon = None
+    if ribbon is not None:
+        _, rframes = ribbon
+        m_ribbon = ("M180 616 C274 590 378 654 498 616 C620 578 726 634 818 604", rframes)
+    return m_actors, m_fxs, m_ribbon, round(864.0 - q_x, 1)
+
+
+def build_gimi_scene(mode, sz_cfg, gimi_meta, gimi_b64, side="right"):
     actors, fxs, ribbon, q_x, q_y = _gimi_spec(mode, sz_cfg)
+    if side == "left":
+        actors, fxs, ribbon, q_x = _mirror_spec(actors, fxs, ribbon, q_x)
     css_parts = []
     svg_parts = []
 
@@ -614,9 +638,11 @@ def build_gimi_scene(mode, sz_cfg, gimi_meta, gimi_b64):
     return "".join(css_parts), "".join(svg_parts), q_x, q_y
 
 
-def render_gimi_snapshot_svg(mode, t_frac, sz_cfg, gimi_meta, gimi_b64, img_mime="image/webp"):
+def render_gimi_snapshot_svg(mode, t_frac, sz_cfg, gimi_meta, gimi_b64, img_mime="image/webp", side="right"):
     pct = (t_frac % 1.0) * 100.0
-    actors, fxs, ribbon, _, _ = _gimi_spec(mode, sz_cfg)
+    actors, fxs, ribbon, q_x, _ = _gimi_spec(mode, sz_cfg)
+    if side == "left":
+        actors, fxs, ribbon, _ = _mirror_spec(actors, fxs, ribbon, q_x)
     parts = []
     if ribbon is not None:
         d_path, rframes = ribbon

@@ -15,14 +15,6 @@
         "--plugin_root=${PLUGIN_ROOT}",
         "--data_dir=${PLUGIN_DATA}"
       ]
-    },
-    "gimi": {
-      "command": "python3",
-      "args": [
-        "${PLUGIN_ROOT}/bin/gimi_hub_server.py",
-        "--plugin_root=${PLUGIN_ROOT}",
-        "--data_dir=${PLUGIN_DATA}"
-      ]
     }
   }
 }

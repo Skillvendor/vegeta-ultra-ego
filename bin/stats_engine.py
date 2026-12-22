@@ -1,56 +1,11 @@
-#!/usr/bin/env python3
-import argparse
-import base64
 import datetime
 import glob
 import json
 import os
-import random
 import shutil
 import subprocess
-import sys
 import threading
 import time
-
-APP_URI = "ui://gimi-studio/hub.html"
-DEFAULT_PROTOCOL = "2024-11-05"
-
-HUB_CHIBIS = ("chibi_moon", "chibi_code", "chibi_boba", "chibi_nap")
-ASSIST_CHIBIS = ("chibi_chase", "chibi_check")
-ASSIST_POSES = (
-    "gimi_coder",
-    "gimi_glasses",
-    "gimi_aha",
-    "gimi_cheer",
-    "gimi_boba",
-    "gimi_wave",
-    "gimi_glide",
-    "gimi_magnify",
-    "gimi_ribbon",
-    "gimi_juggle",
-    "gimi_nap",
-    "gimi_stretch",
-)
-
-CHAT_BG_OPACITY = {
-    "off": None,
-    "subtle": 0.22,
-    "balanced": 0.34,
-    "vivid": 0.48,
-}
-
-ACTION_MODES = ("auto", "moon", "code", "boba", "nap", "hunt", "juggle", "ribbon", "cheer")
-
-PET_REACTIONS = (
-    "Hehe, keep coding! You got this!",
-    "All checks looking green so far!",
-    "Starlight boost +10!",
-    "Need a boba break soon?",
-    "Pat received! Mood: radiant.",
-    "Watching over your diffs!",
-    "Nice combo! Ready for the next step.",
-    "Astral energy recharged!",
-)
 
 RATES_PER_M = {
     "neon": (2.50, 0.25, 15.00),
@@ -289,102 +244,16 @@ def _parse_transcript(path):
     }
 
 
-class GimiHubServer:
-    def __init__(self, plugin_root, data_dir, static_default=False):
-        self.plugin_root = os.path.abspath(plugin_root)
-        self.hub_assets = os.path.join(self.plugin_root, "assets", "gimi_hub")
-        self.assist_gimi_dir = os.path.join(self.plugin_root, "assets", "assistant", "gimi")
-        self.data_dir = os.path.abspath(data_dir)
-        self.state_path = os.path.join(self.data_dir, "gimi_hub_state.json")
-        self.html_path = os.path.join(self.plugin_root, "app", "gimi-hub.html")
-        self.theme_path = os.path.join(self.plugin_root, "themes", "gimi-studio.json")
+class LiveStatsEngine:
+    def __init__(self, auto_fetch=True):
         self.lock = threading.RLock()
         self.transcript_cache = {}
         self.quota_cache = None
         self.quota_ts = 0.0
         self.quota_loading = False
         self.quota_error = ""
-        self.last_reaction = ""
-
-        os.makedirs(self.data_dir, exist_ok=True)
-        self.state = self._load_state()
-        self._write_theme_json(self.state["chatBgOpacity"])
-        if not static_default:
-            self._trigger_quota_refresh(force=False)
-
-    def _default_state(self):
-        return {
-            "petSize": "little",
-            "actionMode": "auto",
-            "hearts": 0,
-            "chatBgOpacity": "balanced",
-            "selectedConvId": "",
-            "valueTab": "auto",
-            "quotaTab": "gemini",
-        }
-
-    def _load_state(self):
-        st = self._default_state()
-        if os.path.exists(self.state_path):
-            try:
-                with open(self.state_path, "r", encoding="utf-8") as f:
-                    loaded = json.load(f)
-                if isinstance(loaded, dict):
-                    st.update(loaded)
-            except Exception as exc:
-                sys.stderr.write(f"Failed to load gimi_hub_state.json: {exc}\n")
-        if st.get("petSize") not in ("little", "big"):
-            st["petSize"] = "little"
-        if st.get("actionMode") not in ACTION_MODES:
-            st["actionMode"] = "auto"
-        try:
-            st["hearts"] = max(0, int(st.get("hearts", 0)))
-        except Exception:
-            st["hearts"] = 0
-        if st.get("chatBgOpacity") not in CHAT_BG_OPACITY:
-            st["chatBgOpacity"] = "balanced"
-        if not isinstance(st.get("selectedConvId"), str):
-            st["selectedConvId"] = ""
-        if st.get("valueTab") not in ("auto", "gemini", "claude"):
-            st["valueTab"] = "auto"
-        if st.get("quotaTab") not in ("gemini", "claude"):
-            st["quotaTab"] = "gemini"
-        return st
-
-    def _save_state(self):
-        tmp = self.state_path + ".tmp"
-        with open(tmp, "w", encoding="utf-8") as f:
-            json.dump(self.state, f, indent=2)
-        os.replace(tmp, self.state_path)
-
-    def _write_theme_json(self, bg_key):
-        wallpapers = {
-            "home": {
-                "src": "assets/gimi_hub/home-bg.webp",
-                "rendering": "auto",
-                "opacity": 1,
-            }
-        }
-        op = CHAT_BG_OPACITY.get(bg_key)
-        if op is not None:
-            wallpapers["chat"] = {
-                "src": "assets/gimi_hub/chat-bg.webp",
-                "rendering": "auto",
-                "opacity": op,
-            }
-        theme_obj = {
-            "id": "gimi-studio",
-            "label": "Gimi Studio — Cosmic Companion",
-            "mode": "dark",
-            "seeds": {"homeGlow": "#38bdf826"},
-            "wallpapers": wallpapers,
-        }
-        os.makedirs(os.path.dirname(self.theme_path), exist_ok=True)
-        tmp = self.theme_path + ".tmp"
-        with open(tmp, "w", encoding="utf-8") as f:
-            json.dump(theme_obj, f, indent=2)
-            f.write("\n")
-        os.replace(tmp, self.theme_path)
+        if auto_fetch:
+            self.trigger_quota_refresh(force=False)
 
     def _find_agy_bin(self):
         found = shutil.which("agy")
@@ -424,7 +293,7 @@ class GimiHubServer:
                 )
         return parsed
 
-    def _fetch_quotas_sync(self):
+    def refresh_quotas(self):
         agy_bin = self._find_agy_bin()
         if not agy_bin:
             with self.lock:
@@ -451,7 +320,7 @@ class GimiHubServer:
                 self.quota_error = str(exc)[:120]
                 self.quota_loading = False
 
-    def _trigger_quota_refresh(self, force=False):
+    def trigger_quota_refresh(self, force=False):
         with self.lock:
             now = time.time()
             if self.quota_loading:
@@ -459,7 +328,7 @@ class GimiHubServer:
             if not force and self.quota_cache is not None and (now - self.quota_ts) < 60.0:
                 return
             self.quota_loading = True
-        threading.Thread(target=self._fetch_quotas_sync, daemon=True).start()
+        threading.Thread(target=self.refresh_quotas, daemon=True).start()
 
     def _transcript_paths(self):
         roots = (
@@ -505,46 +374,17 @@ class GimiHubServer:
             for k in ("gemini", "claude", "all"):
                 _add_bucket(cycle[k], e["families"][k])
                 cycle[k]["convs"] += e["families"][k]["convs"]
-
         return entries, cycle
 
-    def _load_sprites_payload(self):
-        sprites = {}
-        dims = {}
-        chibi_meta_path = os.path.join(self.hub_assets, "chibi_sprites.json")
-        chibi_meta = {}
-        if os.path.exists(chibi_meta_path):
-            with open(chibi_meta_path, "r", encoding="utf-8") as f:
-                chibi_meta = json.load(f)
-        for key in HUB_CHIBIS:
-            p = os.path.join(self.hub_assets, f"{key}.webp")
-            if os.path.exists(p):
-                with open(p, "rb") as f:
-                    sprites[key] = base64.b64encode(f.read()).decode("ascii")
-                dims[key] = chibi_meta.get(key, [220, 220])
-        gimi_meta_path = os.path.join(self.assist_gimi_dir, "gimi_sprites.json")
-        gimi_meta = {}
-        if os.path.exists(gimi_meta_path):
-            with open(gimi_meta_path, "r", encoding="utf-8") as f:
-                gimi_meta = json.load(f)
-        for key in ASSIST_CHIBIS + ASSIST_POSES:
-            p = os.path.join(self.assist_gimi_dir, f"{key}.webp")
-            if os.path.exists(p):
-                with open(p, "rb") as f:
-                    sprites[key] = base64.b64encode(f.read()).decode("ascii")
-                dims[key] = gimi_meta.get(key, [180, 220])
-        return {"sprites": sprites, "dims": dims}
-
-    def stats_payload(self):
-        self._trigger_quota_refresh(force=False)
+    def snapshot(self, selected_conv_id=""):
+        self.trigger_quota_refresh(force=False)
         entries, cycle = self._scan_transcripts()
         now = time.time()
         with self.lock:
-            sel_id = self.state["selectedConvId"]
             chosen = None
-            if sel_id:
+            if selected_conv_id:
                 for e in entries:
-                    if e["convId"] == sel_id:
+                    if e["convId"] == selected_conv_id:
                         chosen = e
                         break
             if chosen is None and entries:
@@ -632,7 +472,6 @@ class GimiHubServer:
                         quotas_out[fk].append(copy_item)
 
             return {
-                "config": dict(self.state),
                 "context": active_ctx,
                 "conversations": conv_list,
                 "apiValue": {
@@ -645,255 +484,4 @@ class GimiHubServer:
                     "error": self.quota_error,
                     "updatedAt": int(self.quota_ts) if self.quota_ts > 0 else 0,
                 },
-                "reaction": self.last_reaction,
-                "serverNowTs": int(now),
             }
-
-    def _tool_result(self, text, payload):
-        return {
-            "content": [{"type": "text", "text": text}],
-            "structuredContent": payload,
-        }
-
-    def handle_request(self, req):
-        method = req.get("method")
-        req_id = req.get("id")
-        params = req.get("params") or {}
-
-        if method == "initialize":
-            return {
-                "jsonrpc": "2.0",
-                "id": req_id,
-                "result": {
-                    "protocolVersion": params.get("protocolVersion") or DEFAULT_PROTOCOL,
-                    "capabilities": {"tools": {}, "resources": {}},
-                    "serverInfo": {"name": "gimi-studio", "version": "19.0.0"},
-                },
-            }
-
-        if method == "notifications/initialized":
-            return None
-
-        if method == "ping":
-            return {"jsonrpc": "2.0", "id": req_id, "result": {}}
-
-        if method == "tools/list":
-            tools = [
-                {
-                    "name": "open_gimi_studio",
-                    "title": "Gimi Studio",
-                    "description": "Open the pinned right-hand Gimi Studio companion & live stats panel (Little/Big Gimi, live Context bar, API-equivalent value, and Model Quotas).",
-                    "inputSchema": {"type": "object", "properties": {}},
-                    "_meta": {
-                        "ui": {"resourceUri": APP_URI},
-                        "com.google.antigravity/ui": {
-                            "entrypoints": [
-                                {"type": "aux_pane", "title": "Gimi Studio", "hideFloatingComposer": True},
-                                {"type": "global", "title": "Gimi Studio"},
-                            ]
-                        },
-                    },
-                },
-                {
-                    "name": "get_gimi_sprites",
-                    "title": "Get Gimi Studio Sprites",
-                    "description": "Fetch the bundled Little & Big Gimi sprite pack.",
-                    "inputSchema": {"type": "object", "properties": {}},
-                    "_meta": {"ui": {"visibility": ["app"]}},
-                },
-                {
-                    "name": "get_gimi_stats",
-                    "title": "Get Gimi Studio Stats",
-                    "description": "Fetch live context usage, API-equivalent value, model quotas, and companion state.",
-                    "inputSchema": {"type": "object", "properties": {}},
-                    "_meta": {"ui": {"visibility": ["app"]}},
-                },
-                {
-                    "name": "pet_gimi",
-                    "title": "Pet Gimi",
-                    "description": "Increment Gimi's affinity heart counter and return a reaction.",
-                    "inputSchema": {"type": "object", "properties": {}},
-                    "_meta": {"ui": {"visibility": ["app"]}},
-                },
-                {
-                    "name": "set_gimi_hub_config",
-                    "title": "Configure Gimi Studio",
-                    "description": "Update pet size, action mode, chat wallpaper opacity, selected conversation, or active tabs.",
-                    "inputSchema": {
-                        "type": "object",
-                        "properties": {
-                            "petSize": {"type": "string", "enum": ["little", "big"]},
-                            "actionMode": {"type": "string", "enum": list(ACTION_MODES)},
-                            "chatBgOpacity": {"type": "string", "enum": list(CHAT_BG_OPACITY.keys())},
-                            "selectedConvId": {"type": "string"},
-                            "valueTab": {"type": "string", "enum": ["auto", "gemini", "claude"]},
-                            "quotaTab": {"type": "string", "enum": ["gemini", "claude"]},
-                        },
-                    },
-                    "_meta": {"ui": {"visibility": ["app"]}},
-                },
-                {
-                    "name": "refresh_gimi_quotas",
-                    "title": "Refresh Model Quotas",
-                    "description": "Refresh model quota usage from agy usage --json.",
-                    "inputSchema": {"type": "object", "properties": {}},
-                    "_meta": {"ui": {"visibility": ["app"]}},
-                },
-            ]
-            return {"jsonrpc": "2.0", "id": req_id, "result": {"tools": tools}}
-
-        if method == "tools/call":
-            tname = params.get("name")
-            targs = params.get("arguments") or {}
-            if tname == "open_gimi_studio":
-                payload = self.stats_payload()
-                return {
-                    "jsonrpc": "2.0",
-                    "id": req_id,
-                    "result": self._tool_result(
-                        f"Gimi Studio ready ({self.state['petSize']} Gimi, mode={self.state['actionMode']}, hearts={self.state['hearts']}).",
-                        payload,
-                    ),
-                }
-            if tname == "get_gimi_sprites":
-                return {
-                    "jsonrpc": "2.0",
-                    "id": req_id,
-                    "result": self._tool_result("Sprites loaded.", self._load_sprites_payload()),
-                }
-            if tname == "get_gimi_stats":
-                return {
-                    "jsonrpc": "2.0",
-                    "id": req_id,
-                    "result": self._tool_result("Stats updated.", self.stats_payload()),
-                }
-            if tname == "pet_gimi":
-                with self.lock:
-                    self.state["hearts"] += 1
-                    self.last_reaction = random.choice(PET_REACTIONS)
-                    self._save_state()
-                payload = self.stats_payload()
-                return {
-                    "jsonrpc": "2.0",
-                    "id": req_id,
-                    "result": self._tool_result(f"Petted Gimi! Hearts: {self.state['hearts']}", payload),
-                }
-            if tname == "set_gimi_hub_config":
-                with self.lock:
-                    if targs.get("petSize") in ("little", "big"):
-                        self.state["petSize"] = targs["petSize"]
-                    if targs.get("actionMode") in ACTION_MODES:
-                        self.state["actionMode"] = targs["actionMode"]
-                    if targs.get("chatBgOpacity") in CHAT_BG_OPACITY:
-                        self.state["chatBgOpacity"] = targs["chatBgOpacity"]
-                        self._write_theme_json(self.state["chatBgOpacity"])
-                    if "selectedConvId" in targs and isinstance(targs["selectedConvId"], str):
-                        self.state["selectedConvId"] = targs["selectedConvId"]
-                    if targs.get("valueTab") in ("auto", "gemini", "claude"):
-                        self.state["valueTab"] = targs["valueTab"]
-                    if targs.get("quotaTab") in ("gemini", "claude"):
-                        self.state["quotaTab"] = targs["quotaTab"]
-                    self._save_state()
-                return {
-                    "jsonrpc": "2.0",
-                    "id": req_id,
-                    "result": self._tool_result("Updated Gimi Studio config.", self.stats_payload()),
-                }
-            if tname == "refresh_gimi_quotas":
-                self._fetch_quotas_sync()
-                return {
-                    "jsonrpc": "2.0",
-                    "id": req_id,
-                    "result": self._tool_result("Model quotas refreshed.", self.stats_payload()),
-                }
-            return {
-                "jsonrpc": "2.0",
-                "id": req_id,
-                "error": {"code": -32601, "message": f"Unknown tool: {tname}"},
-            }
-
-        if method == "resources/list":
-            return {
-                "jsonrpc": "2.0",
-                "id": req_id,
-                "result": {
-                    "resources": [
-                        {
-                            "uri": APP_URI,
-                            "name": "Gimi Studio Hub",
-                            "mimeType": "text/html;profile=mcp-app",
-                            "_meta": {"ui": {"prefersBorder": False}},
-                        }
-                    ]
-                },
-            }
-
-        if method == "resources/read":
-            uri = params.get("uri")
-            if uri != APP_URI:
-                return {
-                    "jsonrpc": "2.0",
-                    "id": req_id,
-                    "error": {"code": -32002, "message": f"Unknown resource: {uri}"},
-                }
-            with open(self.html_path, "r", encoding="utf-8") as f:
-                html_text = f.read()
-            return {
-                "jsonrpc": "2.0",
-                "id": req_id,
-                "result": {
-                    "contents": [
-                        {"uri": APP_URI, "mimeType": "text/html;profile=mcp-app", "text": html_text}
-                    ]
-                },
-            }
-
-        if req_id is None:
-            return None
-        return {
-            "jsonrpc": "2.0",
-            "id": req_id,
-            "error": {"code": -32601, "message": f"Method not found: {method}"},
-        }
-
-
-def main():
-    default_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    default_data = os.path.expanduser("~/.gemini/config/vegeta-ultra-ego-data")
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--plugin_root", default=default_root)
-    parser.add_argument("--data_dir", default=default_data)
-    parser.add_argument("--render-once", action="store_true")
-    args = parser.parse_args()
-
-    srv = GimiHubServer(args.plugin_root, args.data_dir, static_default=args.render_once)
-    if args.render_once:
-        sys.stderr.write("Rendered themes/gimi-studio.json\n")
-        return
-
-    for line in sys.stdin:
-        line = line.strip()
-        if not line:
-            continue
-        try:
-            req = json.loads(line)
-            resp = srv.handle_request(req)
-            if resp is not None:
-                sys.stdout.write(json.dumps(resp) + "\n")
-                sys.stdout.flush()
-        except Exception as exc:
-            sys.stderr.write(f"Gimi Studio RPC error: {exc}\n")
-            req_id = None
-            try:
-                req_id = json.loads(line).get("id")
-            except Exception:
-                pass
-            if req_id is not None:
-                sys.stdout.write(
-                    json.dumps({"jsonrpc": "2.0", "id": req_id, "error": {"code": -32603, "message": str(exc)}}) + "\n"
-                )
-                sys.stdout.flush()
-
-
-if __name__ == "__main__":
-    main()

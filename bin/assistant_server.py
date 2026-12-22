@@ -15,6 +15,40 @@ if _BIN_DIR not in sys.path:
     sys.path.insert(0, _BIN_DIR)
 from fight_engine import build_fight_scene
 from gimi_engine import GIMI_DEFS, build_gimi_scene
+from stats_engine import LiveStatsEngine
+
+CHAT_BG_OPACITY = {
+    "off": None,
+    "subtle": 0.24,
+    "balanced": 0.36,
+    "vivid": 0.48,
+}
+
+STAGE_POSE_KEYS = (
+    "gimi_coder",
+    "gimi_glasses",
+    "gimi_aha",
+    "gimi_cheer",
+    "gimi_boba",
+    "gimi_wave",
+    "gimi_glide",
+    "gimi_magnify",
+    "gimi_ribbon",
+    "gimi_juggle",
+    "gimi_nap",
+    "gimi_stretch",
+)
+
+PET_REACTIONS = (
+    "Hehe, keep coding! You got this!",
+    "All checks looking green so far!",
+    "Starlight boost +10!",
+    "Need a boba break soon?",
+    "Pat received! Mood: radiant.",
+    "Watching over your diffs!",
+    "Nice combo! Ready for the next step.",
+    "Astral energy recharged!",
+)
 
 APP_URI = "ui://pantheon-assistant/deck.html"
 DEFAULT_PROTOCOL = "2024-11-05"
@@ -519,6 +553,14 @@ class AssistantDeckServer:
                 self.gimi_b64[k] = base64.b64encode(f.read()).decode("ascii")
 
         os.makedirs(self.data_dir, exist_ok=True)
+        self.chat_bg_b64 = ""
+        chat_bg_path = os.path.join(self.pack_assets, "chat-bg.webp")
+        if os.path.exists(chat_bg_path):
+            with open(chat_bg_path, "rb") as f:
+                self.chat_bg_b64 = base64.b64encode(f.read()).decode("ascii")
+        self.home_bg_exists = os.path.exists(os.path.join(self.pack_assets, "home-bg.webp"))
+        self.last_reaction = ""
+        self.stats_engine = LiveStatsEngine(auto_fetch=not static_default)
         self.state = self._load_state()
         self.render_live_svgs(static_default=static_default)
 
@@ -529,6 +571,8 @@ class AssistantDeckServer:
             "filter": "all",
             "fight": "lively",
             "gimiMode": "auto",
+            "gimiSide": "right",
+            "chatBg": "subtle",
             "twinsLayout": "split",
             "clarity": "balanced",
             "size": "small",
@@ -536,6 +580,10 @@ class AssistantDeckServer:
             "intervalMinutes": 15,
             "lastShuffleTs": time.time(),
             "rev": 0,
+            "hearts": 0,
+            "selectedConvId": "",
+            "valueTab": "auto",
+            "quotaTab": "gemini",
         }
 
     def _load_state(self):
@@ -559,6 +607,20 @@ class AssistantDeckServer:
         st["gimiMode"] = GIMI_LEGACY_MAP.get(st.get("gimiMode"), st.get("gimiMode"))
         if st.get("gimiMode") not in GIMI_VALID_MODES:
             st["gimiMode"] = "auto"
+        if st.get("gimiSide") not in ("right", "left"):
+            st["gimiSide"] = "right"
+        if st.get("chatBg") not in CHAT_BG_OPACITY:
+            st["chatBg"] = "subtle"
+        try:
+            st["hearts"] = max(0, int(st.get("hearts", 0)))
+        except Exception:
+            st["hearts"] = 0
+        if not isinstance(st.get("selectedConvId"), str):
+            st["selectedConvId"] = ""
+        if st.get("valueTab") not in ("auto", "gemini", "claude"):
+            st["valueTab"] = "auto"
+        if st.get("quotaTab") not in ("gemini", "claude"):
+            st["quotaTab"] = "gemini"
         if st.get("twinsLayout") not in ("split", "right", "left"):
             st["twinsLayout"] = "split"
         if st.get("clarity") not in CLARITY_PRESETS:
@@ -849,7 +911,7 @@ class AssistantDeckServer:
 
         return "".join(parts)
 
-    def build_chat_svg(self, aid, size="small", fight="lively", quotes=True, clarity="balanced"):
+    def build_chat_svg(self, aid, size="small", fight="lively", quotes=True, clarity="balanced", chat_bg="subtle"):
         meta = self.scenes_by_id[aid]
         cfg = SIZE_PRESETS.get(size, SIZE_PRESETS["small"])
         cl = CLARITY_PRESETS.get(clarity, CLARITY_PRESETS["balanced"])
@@ -864,9 +926,18 @@ class AssistantDeckServer:
             lq = qpair[0]
             q_svg = render_quote_pill(lq[0], lq[1], 128, 42, min_x=8.0, max_x=252.0, cls="q-l")
 
+        bg_op = CHAT_BG_OPACITY.get(chat_bg)
+        bg_layer = ""
+        if bg_op is not None and self.chat_bg_b64:
+            bg_layer = (
+                f'<image x="0" y="0" width="100%" height="100%" preserveAspectRatio="xMaxYMid slice" '
+                f'opacity="{bg_op}" href="data:image/webp;base64,{self.chat_bg_b64}"/>'
+            )
+
         return (
             '<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">'
             f"{CHAT_DEFS}<style>{base_css}{fight_css}</style>"
+            f"{bg_layer}"
             '<rect width="100%" height="100%" fill="url(#glowGoldTL)"/>'
             '<rect width="100%" height="100%" fill="url(#glowFelML)"/>'
             '<rect width="100%" height="100%" fill="url(#glowPurpBL)"/>'
@@ -901,12 +972,12 @@ class AssistantDeckServer:
             return gimi_mode
         return GIMI_AUTO_MAP.get(aid, "coder_life")
 
-    def build_chatcol_svg(self, aid, size="small", layout="split", quotes=True, clarity="balanced", gimi_mode="auto"):
+    def build_chatcol_svg(self, aid, size="small", layout="split", quotes=True, clarity="balanced", gimi_mode="auto", gimi_side="right"):
         eff_mode = self._resolve_gimi_mode(aid, gimi_mode)
         if eff_mode != "duo":
             cfg = SIZE_PRESETS.get(size, SIZE_PRESETS["small"])
             cl = CLARITY_PRESETS.get(clarity, CLARITY_PRESETS["balanced"])
-            g_css, g_body, qx, qy = build_gimi_scene(eff_mode, cfg, self.gimi_meta, self.gimi_b64)
+            g_css, g_body, qx, qy = build_gimi_scene(eff_mode, cfg, self.gimi_meta, self.gimi_b64, side=gimi_side)
             q_svg = ""
             rq = GIMI_MODE_QUOTES.get(eff_mode)
             if quotes and rq:
@@ -1020,6 +1091,7 @@ class AssistantDeckServer:
                 self.state["fight"],
                 self.state["quotes"],
                 self.state["clarity"],
+                self.state["chatBg"],
             )
             chatcol_svg = self.build_chatcol_svg(
                 self.state["chatScene"],
@@ -1028,14 +1100,17 @@ class AssistantDeckServer:
                 self.state["quotes"],
                 self.state["clarity"],
                 self.state["gimiMode"],
+                self.state["gimiSide"],
             )
             home_svg = self.build_home_svg(self.state["homeScene"], self.state["gimiMode"])
+            use_cosmic_home = self.home_bg_exists and self._resolve_gimi_mode(self.state["homeScene"], self.state["gimiMode"]) != "duo"
             if static_default:
                 self._atomic_write_svg("live-chat.svg", chat_svg)
                 self._atomic_write_svg("live-chatcol.svg", chatcol_svg)
                 self._atomic_write_svg("live-home.svg", home_svg)
+                home_src = "assets/assistant/home-bg.webp" if use_cosmic_home else "assets/assistant/live-home.svg"
                 self._atomic_write_theme_json(
-                    "assets/assistant/live-home.svg",
+                    home_src,
                     "assets/assistant/live-chat.svg",
                     "assets/assistant/live-chatcol.svg",
                 )
@@ -1050,12 +1125,47 @@ class AssistantDeckServer:
                 self._atomic_write_svg(chat_rel, chat_svg)
                 self._atomic_write_svg(chatcol_rel, chatcol_svg)
                 self._atomic_write_svg(home_rel, home_svg)
+                home_src = "assets/assistant/home-bg.webp" if use_cosmic_home else f"assets/assistant/{home_rel}"
                 self._atomic_write_theme_json(
-                    f"assets/assistant/{home_rel}",
+                    home_src,
                     f"assets/assistant/{chat_rel}",
                     f"assets/assistant/{chatcol_rel}",
                 )
                 self._prune_live_svgs()
+
+    def stats_payload(self):
+        snap = self.stats_engine.snapshot(self.state.get("selectedConvId", ""))
+        with self.lock:
+            return {
+                "stats": snap,
+                "config": {
+                    "chatScene": self.state["chatScene"],
+                    "homeScene": self.state["homeScene"],
+                    "filter": self.state["filter"],
+                    "fight": self.state["fight"],
+                    "gimiMode": self.state["gimiMode"],
+                    "gimiSide": self.state["gimiSide"],
+                    "chatBg": self.state["chatBg"],
+                    "twinsLayout": self.state["twinsLayout"],
+                    "clarity": self.state["clarity"],
+                    "size": self.state["size"],
+                    "quotes": self.state["quotes"],
+                    "intervalMinutes": self.state["intervalMinutes"],
+                    "lastShuffleTs": self.state["lastShuffleTs"],
+                    "hearts": self.state["hearts"],
+                    "selectedConvId": self.state["selectedConvId"],
+                    "valueTab": self.state["valueTab"],
+                    "quotaTab": self.state["quotaTab"],
+                },
+                "reaction": self.last_reaction,
+                "serverNowTs": time.time(),
+            }
+
+    def stage_sprites_payload(self):
+        return {
+            "sprites": {k: self.gimi_b64[k] for k in STAGE_POSE_KEYS if k in self.gimi_b64},
+            "dims": {k: self.gimi_meta[k] for k in STAGE_POSE_KEYS if k in self.gimi_meta},
+        }
 
     def state_payload(self):
         with self.lock:
@@ -1076,12 +1186,19 @@ class AssistantDeckServer:
                 "filter": self.state["filter"],
                 "fight": self.state["fight"],
                 "gimiMode": self.state["gimiMode"],
+                "gimiSide": self.state["gimiSide"],
+                "chatBg": self.state["chatBg"],
                 "twinsLayout": self.state["twinsLayout"],
                 "clarity": self.state["clarity"],
                 "size": self.state["size"],
                 "quotes": self.state["quotes"],
                 "intervalMinutes": self.state["intervalMinutes"],
                 "lastShuffleTs": self.state["lastShuffleTs"],
+                "hearts": self.state["hearts"],
+                "selectedConvId": self.state["selectedConvId"],
+                "valueTab": self.state["valueTab"],
+                "quotaTab": self.state["quotaTab"],
+                "stats": self.stats_engine.snapshot(self.state.get("selectedConvId", "")),
                 "serverNowTs": time.time(),
                 "scenes": scenes_out,
             }
@@ -1124,13 +1241,19 @@ class AssistantDeckServer:
         filter_val=None,
         fight=None,
         gimi_mode=None,
+        gimi_side=None,
+        chat_bg=None,
         twins_layout=None,
         clarity=None,
         size=None,
         quotes=None,
         interval_minutes=None,
+        selected_conv_id=None,
+        value_tab=None,
+        quota_tab=None,
     ):
         with self.lock:
+            visual_changed = False
             if filter_val in ("all", "brawl", "breakup"):
                 self.state["filter"] = filter_val
                 pool = self._pool()
@@ -1138,19 +1261,32 @@ class AssistantDeckServer:
                     self.state["chatScene"] = pool[0]
                 if self.state["homeScene"] not in pool:
                     self.state["homeScene"] = pool[1 % len(pool)]
+                visual_changed = True
             if fight in CYCLE_SECONDS:
                 self.state["fight"] = fight
+                visual_changed = True
             gimi_mode = GIMI_LEGACY_MAP.get(gimi_mode, gimi_mode)
             if gimi_mode in GIMI_VALID_MODES:
                 self.state["gimiMode"] = gimi_mode
+                visual_changed = True
+            if gimi_side in ("right", "left"):
+                self.state["gimiSide"] = gimi_side
+                visual_changed = True
+            if chat_bg in CHAT_BG_OPACITY:
+                self.state["chatBg"] = chat_bg
+                visual_changed = True
             if twins_layout in ("split", "right", "left"):
                 self.state["twinsLayout"] = twins_layout
+                visual_changed = True
             if clarity in CLARITY_PRESETS:
                 self.state["clarity"] = clarity
+                visual_changed = True
             if size in SIZE_PRESETS:
                 self.state["size"] = size
+                visual_changed = True
             if quotes is not None:
                 self.state["quotes"] = bool(quotes)
+                visual_changed = True
             if interval_minutes is not None:
                 try:
                     iv = int(interval_minutes)
@@ -1159,8 +1295,15 @@ class AssistantDeckServer:
                         self.state["lastShuffleTs"] = time.time()
                 except Exception:
                     pass
+            if selected_conv_id is not None and isinstance(selected_conv_id, str):
+                self.state["selectedConvId"] = selected_conv_id
+            if value_tab in ("auto", "gemini", "claude"):
+                self.state["valueTab"] = value_tab
+            if quota_tab in ("gemini", "claude"):
+                self.state["quotaTab"] = quota_tab
             self._save_state()
-            self.render_live_svgs()
+            if visual_changed:
+                self.render_live_svgs()
 
     def start_timer_thread(self):
         def loop():
@@ -1195,7 +1338,7 @@ class AssistantDeckServer:
                 "result": {
                     "protocolVersion": params.get("protocolVersion") or DEFAULT_PROTOCOL,
                     "capabilities": {"tools": {}, "resources": {}},
-                    "serverInfo": {"name": "pantheon-assistant", "version": "18.1.0"},
+                    "serverInfo": {"name": "pantheon-assistant", "version": "20.0.0"},
                 },
             }
 
@@ -1210,13 +1353,13 @@ class AssistantDeckServer:
                 {
                     "name": "open_assistant_deck",
                     "title": "Pantheon Assistant",
-                    "description": "Open the Pantheon Assistant panel: Solo Gimi (17 poses across 8 lively 16s 5-act stories, optional +Anti toggle) around the chat input while Vegeta, Illidan & Sanguinius fight synchronized causal anime brawls in the far-left empty margin.",
+                    "description": "Open the unified Pantheon Assistant panel: full-height Solo Gimi interactive stage + live Context/Cost/Quota stats, cosmic Gimi Home/Chat background, and far-left Vegeta, Illidan & Sanguinius anime brawls.",
                     "inputSchema": {"type": "object", "properties": {}},
                     "_meta": {
                         "ui": {"resourceUri": APP_URI},
                         "com.google.antigravity/ui": {
                             "entrypoints": [
-                                {"type": "aux_pane", "title": "Pantheon Assistant"},
+                                {"type": "aux_pane", "title": "Pantheon Assistant", "hideFloatingComposer": True},
                                 {"type": "global", "title": "Pantheon Assistant"},
                             ]
                         },
@@ -1259,13 +1402,46 @@ class AssistantDeckServer:
                             "filter": {"type": "string", "enum": ["all", "brawl", "breakup"]},
                             "fight": {"type": "string", "enum": ["chill", "lively", "chaos"]},
                             "gimiMode": {"type": "string", "enum": ["auto", "coder_life", "roam_tour", "chibi_squad", "boba_juggle", "ribbon_referee", "ribbon_patrol", "night_cozy", "ship_party", "duo", "holo_coder", "roamer", "familiars", "conductor"]},
+                            "gimiSide": {"type": "string", "enum": ["right", "left"]},
+                            "chatBg": {"type": "string", "enum": ["off", "subtle", "balanced", "vivid"]},
                             "twinsLayout": {"type": "string", "enum": ["split", "right", "left"]},
                             "clarity": {"type": "string", "enum": ["subtle", "balanced", "vivid"]},
                             "size": {"type": "string", "enum": ["micro", "tiny", "small", "medium"]},
                             "quotes": {"type": "boolean"},
                             "intervalMinutes": {"type": "integer", "enum": [0, 5, 15, 30]},
+                            "selectedConvId": {"type": "string"},
+                            "valueTab": {"type": "string", "enum": ["auto", "gemini", "claude"]},
+                            "quotaTab": {"type": "string", "enum": ["gemini", "claude"]},
                         },
                     },
+                    "_meta": {"ui": {"visibility": ["app"]}},
+                },
+                {
+                    "name": "get_assistant_stats",
+                    "title": "Get Assistant Live Stats",
+                    "description": "Fetch live Context, API-equivalent value, Model Quotas, and compact companion config.",
+                    "inputSchema": {"type": "object", "properties": {}},
+                    "_meta": {"ui": {"visibility": ["app"]}},
+                },
+                {
+                    "name": "get_gimi_stage_sprites",
+                    "title": "Get Gimi Stage Sprites",
+                    "description": "Fetch the 12 full-height Solo Gimi poses for the interactive stage.",
+                    "inputSchema": {"type": "object", "properties": {}},
+                    "_meta": {"ui": {"visibility": ["app"]}},
+                },
+                {
+                    "name": "pet_gimi",
+                    "title": "Pet Gimi",
+                    "description": "Increment Gimi's heart counter and return a reaction line.",
+                    "inputSchema": {"type": "object", "properties": {}},
+                    "_meta": {"ui": {"visibility": ["app"]}},
+                },
+                {
+                    "name": "refresh_quotas",
+                    "title": "Refresh Model Quotas",
+                    "description": "Refresh model quota usage from agy usage --json.",
+                    "inputSchema": {"type": "object", "properties": {}},
                     "_meta": {"ui": {"visibility": ["app"]}},
                 },
             ]
@@ -1305,23 +1481,70 @@ class AssistantDeckServer:
                     "id": req_id,
                     "result": self._tool_result(f"Active Assistant scene set to #{cm['num']} {cm['title']}"),
                 }
+            if tname == "get_assistant_stats":
+                return {
+                    "jsonrpc": "2.0",
+                    "id": req_id,
+                    "result": {
+                        "content": [{"type": "text", "text": "Stats loaded."}],
+                        "structuredContent": self.stats_payload(),
+                    },
+                }
+            if tname == "get_gimi_stage_sprites":
+                return {
+                    "jsonrpc": "2.0",
+                    "id": req_id,
+                    "result": {
+                        "content": [{"type": "text", "text": "Stage sprites loaded."}],
+                        "structuredContent": self.stage_sprites_payload(),
+                    },
+                }
+            if tname == "pet_gimi":
+                with self.lock:
+                    self.state["hearts"] += 1
+                    self.last_reaction = random.choice(PET_REACTIONS)
+                    self._save_state()
+                return {
+                    "jsonrpc": "2.0",
+                    "id": req_id,
+                    "result": {
+                        "content": [{"type": "text", "text": f"Petted Gimi! Hearts: {self.state['hearts']}"}],
+                        "structuredContent": self.stats_payload(),
+                    },
+                }
+            if tname == "refresh_quotas":
+                self.stats_engine.refresh_quotas()
+                return {
+                    "jsonrpc": "2.0",
+                    "id": req_id,
+                    "result": {
+                        "content": [{"type": "text", "text": "Quotas refreshed."}],
+                        "structuredContent": self.stats_payload(),
+                    },
+                }
             if tname == "set_assistant_config":
                 self.set_config(
                     filter_val=targs.get("filter"),
                     fight=targs.get("fight"),
                     gimi_mode=targs.get("gimiMode"),
+                    gimi_side=targs.get("gimiSide"),
+                    chat_bg=targs.get("chatBg"),
                     twins_layout=targs.get("twinsLayout"),
                     clarity=targs.get("clarity"),
                     size=targs.get("size"),
                     quotes=targs.get("quotes"),
                     interval_minutes=targs.get("intervalMinutes"),
+                    selected_conv_id=targs.get("selectedConvId"),
+                    value_tab=targs.get("valueTab"),
+                    quota_tab=targs.get("quotaTab"),
                 )
                 return {
                     "jsonrpc": "2.0",
                     "id": req_id,
                     "result": self._tool_result(
                         f"Updated Assistant config: filter={self.state['filter']}, fight={self.state['fight']}, "
-                        f"gimi={self.state['gimiMode']}, clarity={self.state['clarity']}, size={self.state['size']}, "
+                        f"gimi={self.state['gimiMode']}, side={self.state['gimiSide']}, chatBg={self.state['chatBg']}, "
+                        f"clarity={self.state['clarity']}, size={self.state['size']}, "
                         f"quotes={self.state['quotes']}, timer={self.state['intervalMinutes']}m"
                     ),
                 }
