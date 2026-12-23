@@ -562,7 +562,8 @@ class AssistantDeckServer:
         self.last_reaction = ""
         self.stats_engine = LiveStatsEngine(auto_fetch=not static_default)
         self.state = self._load_state()
-        self.render_live_svgs(static_default=static_default)
+        if static_default or self._needs_migration_render or not self._theme_files_ready():
+            self.render_live_svgs(static_default=static_default)
 
     def _default_state(self):
         return {
@@ -572,28 +573,58 @@ class AssistantDeckServer:
             "fight": "lively",
             "gimiMode": "auto",
             "gimiSide": "right",
-            "chatBg": "subtle",
+            "chatGimi": "off",
+            "chatBg": "off",
             "twinsLayout": "split",
             "clarity": "balanced",
             "size": "small",
             "quotes": True,
-            "intervalMinutes": 15,
+            "intervalMinutes": 0,
             "lastShuffleTs": time.time(),
             "rev": 0,
             "hearts": 0,
             "selectedConvId": "",
             "valueTab": "auto",
             "quotaTab": "gemini",
+            "stateVersion": 21,
         }
+
+    def _theme_files_ready(self):
+        if not os.path.exists(self.theme_path):
+            return False
+        try:
+            with open(self.theme_path, "r", encoding="utf-8") as f:
+                obj = json.load(f)
+            wps = obj.get("wallpapers") or {}
+            if "chat" not in wps:
+                return False
+            want_col = self.state.get("chatGimi", "off") != "off"
+            if ("chatColumn" in wps) != want_col:
+                return False
+            for cfg in wps.values():
+                src = cfg.get("src") if isinstance(cfg, dict) else ""
+                if not src or not os.path.isfile(os.path.join(self.plugin_root, src)):
+                    return False
+            return True
+        except Exception:
+            return False
 
     def _load_state(self):
         st = self._default_state()
+        self._needs_migration_render = False
         if os.path.exists(self.state_path):
             try:
                 with open(self.state_path, "r", encoding="utf-8") as f:
                     loaded = json.load(f)
                 if isinstance(loaded, dict):
+                    old_ver = int(loaded.get("stateVersion", 0) or 0)
                     st.update(loaded)
+                    if old_ver < 21:
+                        st["chatBg"] = "off"
+                        st["chatGimi"] = "off"
+                        st["intervalMinutes"] = 0
+                        st["stateVersion"] = 21
+                        self._needs_migration_render = True
             except Exception as exc:
                 sys.stderr.write(f"Failed to load assistant_state.json: {exc}\n")
         if st.get("chatScene") not in self.scenes_by_id:
@@ -609,8 +640,10 @@ class AssistantDeckServer:
             st["gimiMode"] = "auto"
         if st.get("gimiSide") not in ("right", "left"):
             st["gimiSide"] = "right"
+        if st.get("chatGimi") not in ("off", "right", "left", "duo"):
+            st["chatGimi"] = "off"
         if st.get("chatBg") not in CHAT_BG_OPACITY:
-            st["chatBg"] = "subtle"
+            st["chatBg"] = "off"
         try:
             st["hearts"] = max(0, int(st.get("hearts", 0)))
         except Exception:
@@ -629,17 +662,20 @@ class AssistantDeckServer:
             st["size"] = "small"
         st["quotes"] = bool(st.get("quotes", True))
         try:
-            st["intervalMinutes"] = int(st.get("intervalMinutes", 15))
+            st["intervalMinutes"] = int(st.get("intervalMinutes", 0))
         except Exception:
-            st["intervalMinutes"] = 15
+            st["intervalMinutes"] = 0
         if st["intervalMinutes"] not in (0, 5, 15, 30):
-            st["intervalMinutes"] = 15
+            st["intervalMinutes"] = 0
         if not isinstance(st.get("lastShuffleTs"), (int, float)):
             st["lastShuffleTs"] = time.time()
         try:
             st["rev"] = max(0, int(st.get("rev", 0)))
         except Exception:
             st["rev"] = 0
+        if self._needs_migration_render:
+            self.state = st
+            self._save_state()
         return st
 
     def _save_state(self):
@@ -670,7 +706,13 @@ class AssistantDeckServer:
             f.write(data)
         os.replace(tmp, target)
 
-    def _atomic_write_theme_json(self, home_src, chat_src, chatcol_src):
+    def _atomic_write_theme_json(self, home_src, chat_src, chatcol_src=None):
+        wallpapers = {
+            "home": {"src": home_src, "rendering": "auto", "opacity": 1},
+            "chat": {"src": chat_src, "rendering": "auto", "opacity": 1},
+        }
+        if chatcol_src:
+            wallpapers["chatColumn"] = {"src": chatcol_src, "rendering": "auto", "opacity": 1}
         theme_obj = {
             "id": "pantheon-assistant",
             "label": "The Pantheon — Coding Assistant (Solo Gimi)",
@@ -678,11 +720,7 @@ class AssistantDeckServer:
             "seeds": {
                 "homeGlow": "#38bdf826",
             },
-            "wallpapers": {
-                "home": {"src": home_src, "rendering": "auto", "opacity": 1},
-                "chat": {"src": chat_src, "rendering": "auto", "opacity": 1},
-                "chatColumn": {"src": chatcol_src, "rendering": "auto", "opacity": 1},
-            },
+            "wallpapers": wallpapers,
         }
         os.makedirs(os.path.dirname(self.theme_path), exist_ok=True)
         tmp = self.theme_path + ".tmp"
@@ -1093,6 +1131,7 @@ class AssistantDeckServer:
 
     def render_live_svgs(self, static_default=False):
         with self.lock:
+            chat_gimi = self.state.get("chatGimi", "off")
             chat_svg = self.build_chat_svg(
                 self.state["chatScene"],
                 self.state["size"],
@@ -1101,26 +1140,32 @@ class AssistantDeckServer:
                 self.state["clarity"],
                 self.state["chatBg"],
             )
-            chatcol_svg = self.build_chatcol_svg(
-                self.state["chatScene"],
-                self.state["size"],
-                self.state["twinsLayout"],
-                self.state["quotes"],
-                self.state["clarity"],
-                self.state["gimiMode"],
-                self.state["gimiSide"],
-            )
-            home_svg = self.build_home_svg(self.state["homeScene"], self.state["gimiMode"])
-            use_cosmic_home = self.home_bg_exists and self._resolve_gimi_mode(self.state["homeScene"], self.state["gimiMode"]) != "duo"
+            eff_mode = "duo" if chat_gimi == "duo" else self.state["gimiMode"]
+            eff_side = chat_gimi if chat_gimi in ("left", "right") else self.state["gimiSide"]
+            use_cosmic_home = self.home_bg_exists and self._resolve_gimi_mode(self.state["homeScene"], eff_mode) != "duo"
             if static_default:
                 self._atomic_write_svg("live-chat.svg", chat_svg)
-                self._atomic_write_svg("live-chatcol.svg", chatcol_svg)
-                self._atomic_write_svg("live-home.svg", home_svg)
+                chatcol_src = None
+                if chat_gimi != "off":
+                    chatcol_svg = self.build_chatcol_svg(
+                        self.state["chatScene"],
+                        self.state["size"],
+                        self.state["twinsLayout"],
+                        self.state["quotes"],
+                        self.state["clarity"],
+                        eff_mode,
+                        eff_side,
+                    )
+                    self._atomic_write_svg("live-chatcol.svg", chatcol_svg)
+                    chatcol_src = "assets/assistant/live-chatcol.svg"
+                if not use_cosmic_home:
+                    home_svg = self.build_home_svg(self.state["homeScene"], eff_mode)
+                    self._atomic_write_svg("live-home.svg", home_svg)
                 home_src = "assets/assistant/home-bg.webp" if use_cosmic_home else "assets/assistant/live-home.svg"
                 self._atomic_write_theme_json(
                     home_src,
                     "assets/assistant/live-chat.svg",
-                    "assets/assistant/live-chatcol.svg",
+                    chatcol_src,
                 )
             else:
                 rev = max(max(0, int(self.state.get("rev", 0))) + 1, int(time.time() * 1000))
@@ -1128,16 +1173,32 @@ class AssistantDeckServer:
                 self._save_state()
                 os.makedirs(self.live_dir, exist_ok=True)
                 chat_rel = f"live/chat-{rev}.svg"
-                chatcol_rel = f"live/chatcol-{rev}.svg"
-                home_rel = f"live/home-{rev}.svg"
                 self._atomic_write_svg(chat_rel, chat_svg)
-                self._atomic_write_svg(chatcol_rel, chatcol_svg)
-                self._atomic_write_svg(home_rel, home_svg)
-                home_src = "assets/assistant/home-bg.webp" if use_cosmic_home else f"assets/assistant/{home_rel}"
+                chatcol_src = None
+                if chat_gimi != "off":
+                    chatcol_svg = self.build_chatcol_svg(
+                        self.state["chatScene"],
+                        self.state["size"],
+                        self.state["twinsLayout"],
+                        self.state["quotes"],
+                        self.state["clarity"],
+                        eff_mode,
+                        eff_side,
+                    )
+                    chatcol_rel = f"live/chatcol-{rev}.svg"
+                    self._atomic_write_svg(chatcol_rel, chatcol_svg)
+                    chatcol_src = f"assets/assistant/{chatcol_rel}"
+                if not use_cosmic_home:
+                    home_svg = self.build_home_svg(self.state["homeScene"], eff_mode)
+                    home_rel = f"live/home-{rev}.svg"
+                    self._atomic_write_svg(home_rel, home_svg)
+                    home_src = f"assets/assistant/{home_rel}"
+                else:
+                    home_src = "assets/assistant/home-bg.webp"
                 self._atomic_write_theme_json(
                     home_src,
                     f"assets/assistant/{chat_rel}",
-                    f"assets/assistant/{chatcol_rel}",
+                    chatcol_src,
                 )
                 self._prune_live_svgs(keep_rev=rev)
 
@@ -1153,6 +1214,7 @@ class AssistantDeckServer:
                     "fight": self.state["fight"],
                     "gimiMode": self.state["gimiMode"],
                     "gimiSide": self.state["gimiSide"],
+                    "chatGimi": self.state["chatGimi"],
                     "chatBg": self.state["chatBg"],
                     "twinsLayout": self.state["twinsLayout"],
                     "clarity": self.state["clarity"],
@@ -1195,6 +1257,7 @@ class AssistantDeckServer:
                 "fight": self.state["fight"],
                 "gimiMode": self.state["gimiMode"],
                 "gimiSide": self.state["gimiSide"],
+                "chatGimi": self.state["chatGimi"],
                 "chatBg": self.state["chatBg"],
                 "twinsLayout": self.state["twinsLayout"],
                 "clarity": self.state["clarity"],
@@ -1250,6 +1313,7 @@ class AssistantDeckServer:
         fight=None,
         gimi_mode=None,
         gimi_side=None,
+        chat_gimi=None,
         chat_bg=None,
         twins_layout=None,
         clarity=None,
@@ -1273,13 +1337,20 @@ class AssistantDeckServer:
             if fight in CYCLE_SECONDS:
                 self.state["fight"] = fight
                 visual_changed = True
+            if chat_gimi in ("off", "right", "left", "duo"):
+                self.state["chatGimi"] = chat_gimi
+                if chat_gimi in ("right", "left"):
+                    self.state["gimiSide"] = chat_gimi
+                visual_changed = True
             gimi_mode = GIMI_LEGACY_MAP.get(gimi_mode, gimi_mode)
             if gimi_mode in GIMI_VALID_MODES:
                 self.state["gimiMode"] = gimi_mode
-                visual_changed = True
+                if self.state.get("chatGimi", "off") != "off":
+                    visual_changed = True
             if gimi_side in ("right", "left"):
                 self.state["gimiSide"] = gimi_side
-                visual_changed = True
+                if self.state.get("chatGimi", "off") != "off":
+                    visual_changed = True
             if chat_bg in CHAT_BG_OPACITY:
                 self.state["chatBg"] = chat_bg
                 visual_changed = True
@@ -1346,7 +1417,7 @@ class AssistantDeckServer:
                 "result": {
                     "protocolVersion": params.get("protocolVersion") or DEFAULT_PROTOCOL,
                     "capabilities": {"tools": {}, "resources": {}},
-                    "serverInfo": {"name": "pantheon-assistant", "version": "20.1.0"},
+                    "serverInfo": {"name": "pantheon-assistant", "version": "21.0.0"},
                 },
             }
 
@@ -1411,6 +1482,7 @@ class AssistantDeckServer:
                             "fight": {"type": "string", "enum": ["chill", "lively", "chaos"]},
                             "gimiMode": {"type": "string", "enum": ["auto", "coder_life", "roam_tour", "chibi_squad", "boba_juggle", "ribbon_referee", "ribbon_patrol", "night_cozy", "ship_party", "duo", "holo_coder", "roamer", "familiars", "conductor"]},
                             "gimiSide": {"type": "string", "enum": ["right", "left"]},
+                            "chatGimi": {"type": "string", "enum": ["off", "right", "left", "duo"]},
                             "chatBg": {"type": "string", "enum": ["off", "subtle", "balanced", "vivid"]},
                             "twinsLayout": {"type": "string", "enum": ["split", "right", "left"]},
                             "clarity": {"type": "string", "enum": ["subtle", "balanced", "vivid"]},
@@ -1536,6 +1608,7 @@ class AssistantDeckServer:
                     fight=targs.get("fight"),
                     gimi_mode=targs.get("gimiMode"),
                     gimi_side=targs.get("gimiSide"),
+                    chat_gimi=targs.get("chatGimi"),
                     chat_bg=targs.get("chatBg"),
                     twins_layout=targs.get("twinsLayout"),
                     clarity=targs.get("clarity"),
@@ -1551,7 +1624,7 @@ class AssistantDeckServer:
                     "id": req_id,
                     "result": self._tool_result(
                         f"Updated Assistant config: filter={self.state['filter']}, fight={self.state['fight']}, "
-                        f"gimi={self.state['gimiMode']}, side={self.state['gimiSide']}, chatBg={self.state['chatBg']}, "
+                        f"gimi={self.state['gimiMode']}, inputGimi={self.state['chatGimi']}, chatBg={self.state['chatBg']}, "
                         f"clarity={self.state['clarity']}, size={self.state['size']}, "
                         f"quotes={self.state['quotes']}, timer={self.state['intervalMinutes']}m"
                     ),

@@ -15,11 +15,6 @@
       "src": "assets/assistant/live-chat.svg",
       "rendering": "auto",
       "opacity": 1
-    },
-    "chatColumn": {
-      "src": "assets/assistant/live-chatcol.svg",
-      "rendering": "auto",
-      "opacity": 1
     }
   }
 }

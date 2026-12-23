@@ -243,7 +243,8 @@ class SceneDeckServer:
 
         os.makedirs(self.data_dir, exist_ok=True)
         self.state = self._load_state()
-        self.render_live_svgs(static_default=static_default)
+        if static_default or not self._theme_files_ready():
+            self.render_live_svgs(static_default=static_default)
 
     def _default_state(self):
         return {
@@ -253,19 +254,43 @@ class SceneDeckServer:
             "layout": "split",
             "size": "small",
             "quotes": False,
-            "intervalMinutes": 15,
+            "intervalMinutes": 0,
             "lastShuffleTs": time.time(),
             "rev": 0,
+            "stateVersion": 21,
         }
+
+    def _theme_files_ready(self):
+        if not os.path.exists(self.theme_touch_path):
+            return False
+        try:
+            with open(self.theme_touch_path, "r", encoding="utf-8") as f:
+                obj = json.load(f)
+            wps = obj.get("wallpapers") or {}
+            if not wps:
+                return False
+            for cfg in wps.values():
+                src = cfg.get("src") if isinstance(cfg, dict) else ""
+                if not src or not os.path.isfile(os.path.join(self.plugin_root, src)):
+                    return False
+            return True
+        except Exception:
+            return False
 
     def _load_state(self):
         st = self._default_state()
+        migrated = False
         if os.path.exists(self.state_path):
             try:
                 with open(self.state_path, "r", encoding="utf-8") as f:
                     loaded = json.load(f)
                 if isinstance(loaded, dict):
+                    old_ver = int(loaded.get("stateVersion", 0) or 0)
                     st.update(loaded)
+                    if old_ver < 21:
+                        st["intervalMinutes"] = 0
+                        st["stateVersion"] = 21
+                        migrated = True
             except Exception as exc:
                 sys.stderr.write(f"Failed to load state.json: {exc}\n")
         if st.get("chatScene") not in self.scenes_by_id:
@@ -280,17 +305,20 @@ class SceneDeckServer:
             st["size"] = "small"
         st["quotes"] = bool(st.get("quotes", False))
         try:
-            st["intervalMinutes"] = int(st.get("intervalMinutes", 15))
+            st["intervalMinutes"] = int(st.get("intervalMinutes", 0))
         except Exception:
-            st["intervalMinutes"] = 15
+            st["intervalMinutes"] = 0
         if st["intervalMinutes"] not in (0, 5, 15, 30):
-            st["intervalMinutes"] = 15
+            st["intervalMinutes"] = 0
         if not isinstance(st.get("lastShuffleTs"), (int, float)):
             st["lastShuffleTs"] = time.time()
         try:
             st["rev"] = max(0, int(st.get("rev", 0)))
         except Exception:
             st["rev"] = 0
+        if migrated:
+            self.state = st
+            self._save_state()
         return st
 
     def _save_state(self):
@@ -448,7 +476,7 @@ class SceneDeckServer:
             f.write("\n")
         os.replace(tmp, self.theme_touch_path)
 
-    def _prune_live_svgs(self):
+    def _prune_live_svgs(self, keep_rev=None):
         if not os.path.isdir(self.live_dir):
             return
         for prefix in ("chatcol-", "home-"):
@@ -457,9 +485,16 @@ class SceneDeckServer:
                 if name.startswith(prefix) and name.endswith(".svg"):
                     rev_str = name[len(prefix) : -4]
                     if rev_str.isdigit():
-                        entries.append((int(rev_str), os.path.join(self.live_dir, name)))
-            entries.sort(key=lambda item: item[0], reverse=True)
-            for _, path in entries[2:]:
+                        path = os.path.join(self.live_dir, name)
+                        try:
+                            mt = os.path.getmtime(path)
+                        except OSError:
+                            continue
+                        entries.append((mt, int(rev_str), path))
+            entries.sort(key=lambda item: (item[0], item[1]), reverse=True)
+            for _, rnum, path in entries[2:]:
+                if keep_rev is not None and rnum == keep_rev:
+                    continue
                 try:
                     os.remove(path)
                 except Exception as exc:
@@ -474,7 +509,7 @@ class SceneDeckServer:
                 self._atomic_write_svg("live-home.svg", home_svg)
                 self._atomic_write_theme_json("assets/live-home.svg", "assets/live-chatcol.svg")
             else:
-                rev = max(0, int(self.state.get("rev", 0))) + 1
+                rev = max(max(0, int(self.state.get("rev", 0))) + 1, int(time.time() * 1000))
                 self.state["rev"] = rev
                 self._save_state()
                 os.makedirs(self.live_dir, exist_ok=True)
@@ -483,7 +518,7 @@ class SceneDeckServer:
                 self._atomic_write_svg(chat_rel, chat_svg)
                 self._atomic_write_svg(home_rel, home_svg)
                 self._atomic_write_theme_json(f"assets/{home_rel}", f"assets/{chat_rel}")
-                self._prune_live_svgs()
+                self._prune_live_svgs(keep_rev=rev)
 
     def state_payload(self):
         with self.lock:
@@ -613,7 +648,7 @@ class SceneDeckServer:
                     },
                     "serverInfo": {
                         "name": "vegeta-ultra-ego-scenes",
-                        "version": "9.0.0",
+                        "version": "10.0.0",
                     },
                 },
             }

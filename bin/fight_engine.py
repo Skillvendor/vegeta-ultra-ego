@@ -640,10 +640,7 @@ def build_fight_scene(fight_mode, bs, sprites_meta, sprites_b64):
             css_parts.append(c)
             svg_parts.append(s)
         elif kind == "flash":
-            _, pref, col, t_hit, pop = fx
-            c, s, _, _ = _flash_rect_fx(pref, col, t_hit, pop)
-            css_parts.append(c)
-            svg_parts.append(s)
+            continue
         elif kind == "custom_move":
             _, pref, href, frames = fx
             c = _fx_css(pref, frames)
