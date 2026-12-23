@@ -1,7 +1,7 @@
 {
   "name": "vegeta-ultra-ego",
   "displayName": "Ultra Ego Vegeta vs Gemini Neon",
-  "description": "Minimal dark themes and animated companions: unified Pantheon Assistant (cosmic Gimi on Home, clean active chat with Vegeta/Illidan/Sanguinius brawling on the far-left, optional Input Gimi & Chat BG, plus pinned right-hand full-height Gimi with live Context, API-equivalent value & Model Quotas) and Vegeta & Gemini (20 scenes).",
-  "version": "21.0.0",
+  "description": "Minimal dark themes and animated companions: unified Pantheon Assistant with a native right-hand UI Sidecar (works on local & remote chats — full-height Gimi, live Context, API-equivalent value & Model Quotas), cosmic Gimi on Home, clean active chat with Vegeta/Illidan/Sanguinius brawling far-left, and Vegeta & Gemini (20 scenes).",
+  "version": "22.0.0",
   "logo": "assets/logo.svg"
 }

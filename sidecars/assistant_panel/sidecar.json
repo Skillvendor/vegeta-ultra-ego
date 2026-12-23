@@ -1,0 +1,21 @@
+{
+  "command": "node",
+  "args": ["main.mjs"],
+  "restart_policy": "always",
+  "display_name": "Pantheon Assistant",
+  "description": "Right-hand live full-height Gimi companion, Context/Cost/Quota stats, and Pantheon brawl controls (works on local & remote chats).",
+  "has_web_ui": true,
+  "agent_permissions": {
+    "allows_user_interactions": false
+  },
+  "ui_config": {
+    "display_name": "Pantheon Assistant",
+    "views": [
+      {
+        "path": "/",
+        "entrypoint": "SIDECAR_UI_ENTRYPOINT_AUX_PANE",
+        "title": "Pantheon Assistant"
+      }
+    ]
+  }
+}

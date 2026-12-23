@@ -1202,8 +1202,9 @@ class AssistantDeckServer:
                 )
                 self._prune_live_svgs(keep_rev=rev)
 
-    def stats_payload(self):
-        snap = self.stats_engine.snapshot(self.state.get("selectedConvId", ""))
+    def stats_payload(self, active_conv_id=""):
+        target_conv = self.state.get("selectedConvId") or active_conv_id or ""
+        snap = self.stats_engine.snapshot(target_conv)
         with self.lock:
             return {
                 "stats": snap,
@@ -1237,8 +1238,9 @@ class AssistantDeckServer:
             "dims": {k: self.gimi_meta[k] for k in STAGE_POSE_KEYS if k in self.gimi_meta},
         }
 
-    def state_payload(self):
+    def state_payload(self, active_conv_id=""):
         with self.lock:
+            target_conv = self.state.get("selectedConvId") or active_conv_id or ""
             scenes_out = [
                 {
                     "id": s["id"],
@@ -1269,7 +1271,7 @@ class AssistantDeckServer:
                 "selectedConvId": self.state["selectedConvId"],
                 "valueTab": self.state["valueTab"],
                 "quotaTab": self.state["quotaTab"],
-                "stats": self.stats_engine.snapshot(self.state.get("selectedConvId", "")),
+                "stats": self.stats_engine.snapshot(target_conv),
                 "serverNowTs": time.time(),
                 "scenes": scenes_out,
             }
@@ -1399,10 +1401,10 @@ class AssistantDeckServer:
 
         threading.Thread(target=loop, daemon=True).start()
 
-    def _tool_result(self, text):
+    def _tool_result(self, text, active_conv_id=""):
         return {
             "content": [{"type": "text", "text": text}],
-            "structuredContent": self.state_payload(),
+            "structuredContent": self.state_payload(active_conv_id=active_conv_id),
         }
 
     def handle_request(self, req):
@@ -1417,7 +1419,7 @@ class AssistantDeckServer:
                 "result": {
                     "protocolVersion": params.get("protocolVersion") or DEFAULT_PROTOCOL,
                     "capabilities": {"tools": {}, "resources": {}},
-                    "serverInfo": {"name": "pantheon-assistant", "version": "21.0.0"},
+                    "serverInfo": {"name": "pantheon-assistant", "version": "22.0.0"},
                 },
             }
 
@@ -1530,6 +1532,7 @@ class AssistantDeckServer:
         if method == "tools/call":
             tname = params.get("name")
             targs = params.get("arguments") or {}
+            active_conv = targs.get("conversationId") or ""
             if tname == "open_assistant_deck":
                 cur = self.scenes_by_id[self.state["chatScene"]]
                 return {
@@ -1537,11 +1540,12 @@ class AssistantDeckServer:
                     "id": req_id,
                     "result": self._tool_result(
                         f"Pantheon Assistant ready. Active: #{cur['num']} {cur['title']} "
-                        f"(fight={self.state['fight']}, gimi={self.state['gimiMode']}, clarity={self.state['clarity']}, size={self.state['size']})."
+                        f"(fight={self.state['fight']}, gimi={self.state['gimiMode']}, clarity={self.state['clarity']}, size={self.state['size']}).",
+                        active_conv_id=active_conv,
                     ),
                 }
             if tname == "get_assistant_state":
-                return {"jsonrpc": "2.0", "id": req_id, "result": self._tool_result("Assistant state loaded.")}
+                return {"jsonrpc": "2.0", "id": req_id, "result": self._tool_result("Assistant state loaded.", active_conv_id=active_conv)}
             if tname == "shuffle_assistant":
                 nc, nh = self.shuffle_now()
                 cm = self.scenes_by_id[nc]
@@ -1567,7 +1571,7 @@ class AssistantDeckServer:
                     "id": req_id,
                     "result": {
                         "content": [{"type": "text", "text": "Stats loaded."}],
-                        "structuredContent": self.stats_payload(),
+                        "structuredContent": self.stats_payload(active_conv_id=active_conv),
                     },
                 }
             if tname == "get_gimi_stage_sprites":
@@ -1589,7 +1593,7 @@ class AssistantDeckServer:
                     "id": req_id,
                     "result": {
                         "content": [{"type": "text", "text": f"Petted Gimi! Hearts: {self.state['hearts']}"}],
-                        "structuredContent": self.stats_payload(),
+                        "structuredContent": self.stats_payload(active_conv_id=active_conv),
                     },
                 }
             if tname == "refresh_quotas":
@@ -1599,7 +1603,7 @@ class AssistantDeckServer:
                     "id": req_id,
                     "result": {
                         "content": [{"type": "text", "text": "Quotas refreshed."}],
-                        "structuredContent": self.stats_payload(),
+                        "structuredContent": self.stats_payload(active_conv_id=active_conv),
                     },
                 }
             if tname == "set_assistant_config":
@@ -1626,7 +1630,8 @@ class AssistantDeckServer:
                         f"Updated Assistant config: filter={self.state['filter']}, fight={self.state['fight']}, "
                         f"gimi={self.state['gimiMode']}, inputGimi={self.state['chatGimi']}, chatBg={self.state['chatBg']}, "
                         f"clarity={self.state['clarity']}, size={self.state['size']}, "
-                        f"quotes={self.state['quotes']}, timer={self.state['intervalMinutes']}m"
+                        f"quotes={self.state['quotes']}, timer={self.state['intervalMinutes']}m",
+                        active_conv_id=active_conv,
                     ),
                 }
             return {
@@ -1687,6 +1692,7 @@ def main():
     parser.add_argument("--plugin_root", default=default_root)
     parser.add_argument("--data_dir", default=default_data)
     parser.add_argument("--render-once", action="store_true")
+    parser.add_argument("--no-timer", action="store_true")
     args = parser.parse_args()
 
     srv = AssistantDeckServer(args.plugin_root, args.data_dir, static_default=args.render_once)
@@ -1694,7 +1700,8 @@ def main():
         sys.stderr.write("Rendered Assistant live-chat.svg, live-chatcol.svg, live-home.svg, and themes/pantheon-assistant.json\n")
         return
 
-    srv.start_timer_thread()
+    if not args.no_timer:
+        srv.start_timer_thread()
     for line in sys.stdin:
         line = line.strip()
         if not line:
